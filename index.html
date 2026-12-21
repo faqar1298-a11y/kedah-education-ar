@@ -3,55 +3,258 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Kedah Education AR Analytics - SDCRK3083</title>
+  <title>Kedah Education AR Analytics</title>
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
   <style>
-    body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    #ui-panel {
-      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 999;
-      background: rgba(15, 23, 42, 0.9); color: #f8fafc; padding: 12px 14px;
-      border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: transparent !important;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    #ui-panel h3 { margin: 0 0 8px 0; font-size: 14px; color: #38bdf8; letter-spacing: 0.3px; }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    a-scene {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    #top-ui {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      padding: 10px 14px;
+      box-sizing: border-box;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid #38bdf8;
+    }
+
+    #top-ui h1 {
+      margin: 0;
+      font-size: 14px;
+      color: #38bdf8;
+      width: 100%;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     select, button {
-      padding: 6px 10px; border-radius: 6px; border: none;
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    select { background: #f8fafc; color: #0f172a; }
-    button { background: #0284c7; color: #fff; }
-    button:active { background: #0369a1; }
+
+    select {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    button {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
     #tooltip-box {
-      position: fixed; bottom: 14px; left: 10px; right: 10px; z-index: 999;
-      background: rgba(255, 255, 255, 0.96); color: #0f172a; padding: 12px 15px;
-      border-left: 6px solid #0284c7; border-radius: 8px; font-size: 13px;
-      line-height: 1.45; box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+      position: fixed;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+      font-size: 12px;
+      max-width: 90%;
+      text-align: center;
+      z-index: 20;
+    }
+
+    #bottom-guide {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(241, 245, 249, 0.92);
+      color: #0f172a;
+      font-size: 11px;
+      padding: 6px 10px;
+      text-align: center;
+      box-sizing: border-box;
+      z-index: 20;
     }
   </style>
 </head>
 <body>
 
-  <!-- INTERAKSI 1: Slicer Daerah Kedah & Kawalan Putaran -->
-  <div id="ui-panel">
-    <h3>Kedah Education Immersive Analytics (2017–2025)</h3>
+  <div id="top-ui">
+    <h1>Kedah Education Immersive Analytics (2017–2025)</h1>
     <div class="controls">
-      <label for="districtSelect" style="font-size: 13px;">Daerah:</label>
-      <select id="districtSelect" onchange="updateARVisuals()">
-        <option value="All Districts">All Districts (Kedah)</option>
+      <label for="districtSelect" style="font-size: 12px;">Daerah:</label>
+      <select id="districtSelect">
+        <option value="ALL">All Districts (Kedah)</option>
       </select>
-      <button onclick="toggleRotation()">Putar Carta: OFF</button>
-      <span id="totalBadge" style="font-size: 13px; font-weight: bold; color: #facc15; margin-left: auto;">Jumlah: 7,000</span>
+      <button id="rotateBtn">Putar Carta: OFF</button>
     </div>
   </div>
 
-  <!-- INTERAKSI 2: Panel Tooltip & Sokongan Keputusan Pendidikan -->
   <div id="tooltip-box">
-    <strong>Panduan Interaksi AR:</strong> Halakan kamera ke penanda <b>Hiro</b>. Pilih daerah di atas atau ketik (tap) pada mana-mana <b>Bar 3D</b> untuk lihat analisis & cadangan keputusan.
+    Halakan kamera ke penanda <b>Hiro</b>. Ketik (tap) pada bar 3D untuk lihat analisis keputusan.
   </div>
 
-  <!-- RUANG AR 3D (Dioptimumkan 640x480 untuk prestasi lancar) -->
+  <div id="bottom-guide">
+    <b>Panduan Interaksi AR:</b> Pilih daerah di atas atau ketik pada bar 3D untuk analisis &amp; cadangan keputusan.
+  </div>
+
   <a-scene
     embedded
-    arjs="sourceType: webcam; sourceWidth: 640
+    arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+    vr-mode-ui="enabled: false"
+    renderer="logarithmicDepthBuffer: true; alpha: true;">
+    
+    <a-entity camera>
+      <a-cursor
+        fuse="false"
+        raycaster="objects: .clickable"
+        material="color: #38bdf8; shader: flat"
+        geometry="primitive: ring; radiusInner: 0.015; radiusOuter: 0.025">
+      </a-cursor>
+    </a-entity>
+
+    <a-marker preset="hiro" id="hiroMarker">
+      <a-entity id="chartGroup" position="0 0 0">
+        <!-- Tapak Platform -->
+        <a-box position="0 0.02 0" width="2.4" height="0.04" depth="1.6" color="#1e293b" opacity="0.85"></a-box>
+
+        <!-- 1. Carta Bar 3D (Sekolah Rendah vs Menengah) -->
+        <a-box id="barRendah" class="clickable" position="-0.7 0.5 0.2" width="0.35" height="0.9" depth="0.35" color="#38bdf8"></a-box>
+        <a-text id="lblRendah" value="Rendah: 548" position="-0.7 1.15 0.2" align="center" color="#ffffff" scale="0.45 0.45 0.45"></a-text>
+
+        <a-box id="barMenengah" class="clickable" position="-0.2 0.35 0.2" width="0.35" height="0.6" depth="0.35" color="#f59e0b"></a-box>
+        <a-text id="lblMenengah" value="Menengah: 204" position="-0.2 0.85 0.2" align="center" color="#ffffff" scale="0.45 0.45 0.45"></a-text>
+
+        <!-- 2. Visualisasi Trend (2017 - 2025) -->
+        <a-cylinder id="trendStart" class="clickable" position="0.4 0.35 0.2" radius="0.08" height="0.6" color="#10b981"></a-cylinder>
+        <a-cylinder id="trendEnd" class="clickable" position="0.8 0.45 0.2" radius="0.08" height="0.8" color="#34d399"></a-cylinder>
+        <a-text id="lblTrend" value="Trend 2017-2025: +3.2%" position="0.6 1.05 0.2" align="center" color="#a7f3d0" scale="0.4 0.4 0.4"></a-text>
+
+        <!-- 3. Kad KPI Nisbah (Proportion) -->
+        <a-plane position="0 0.75 -0.45" width="2.1" height="0.55" color="#0f172a" opacity="0.9">
+          <a-text id="kpiTitle" value="KEDAH (KESELURUHAN)" position="0 0.14 0.02" align="center" color="#38bdf8" scale="0.45 0.45 0.45"></a-text>
+          <a-text id="kpiDetail" value="Jumlah Sekolah: 752 | Nisbah R:M = 73% : 27%" position="0 -0.08 0.02" align="center" color="#ffffff" scale="0.38 0.38 0.38"></a-text>
+        </a-plane>
+      </a-entity>
+    </a-marker>
+  </a-scene>
+
+  <script>
+    const fallbackData = {
+      "ALL": { name: "KEDAH (KESELURUHAN)", rendah: 548, menengah: 204, trend: "+3.2%", advice: "Keutamaan penempatan guru sekolah rendah (73% daripada jumlah sekolah)." },
+      "Kota Setar": { name: "KOTA SETAR", rendah: 78, menengah: 34, trend: "+4.1%", advice: "Kepadatan tinggi: Perlu tambah kapasiti bilik darjah menengah di bandar." },
+      "Kuala Muda": { name: "KUALA MUDA", rendah: 85, menengah: 36, trend: "+5.0%", advice: "Pertumbuhan pesat: Cadangan pembinaan sekolah baharu di Sungai Petani." },
+      "Kubang Pasu": { name: "KUBANG PASU", rendah: 64, menengah: 24, trend: "+3.5%", advice: "Seimbang: Fokus naik taraf makmal ICT di kawasan luar bandar." },
+      "Kulim": { name: "KULIM", rendah: 61, menengah: 25, trend: "+4.8%", advice: "Zon industri: Tambah kapasiti sekolah rendah berhampiran kawasan perumahan baharu." },
+      "Baling": { name: "BALING", rendah: 54, menengah: 16, trend: "+1.9%", advice: "Kawasan pedalaman: Perlu sokongan logistik & asrama desa." },
+      "Langkawi": { name: "LANGKAWI", rendah: 23, menengah: 8, trend: "+2.4%", advice: "Pulau pelancongan: Fokus program TVET & hospitaliti di sekolah menengah." },
+      "Pendang": { name: "PENDANG", rendah: 36, menengah: 12, trend: "+2.1%", advice: "Stabil: Kekalkan penyelenggaraan infrastruktur asas sekolah." },
+      "Sik": { name: "SIK", rendah: 28, menengah: 9, trend: "+1.5%", advice: "Taburan berselerak: Optimumkan pengangkutan murid luar bandar." },
+      "Yan": { name: "YAN", rendah: 24, menengah: 9, trend: "+1.8%", advice: "Stabil: Fokus pemerkasaan capaian internet sekolah." },
+      "Padang Terap": { name: "PADANG TERAP", rendah: 32, menengah: 10, trend: "+2.0%", advice: "Kawasan sempadan: Perlu insentif guru pedalaman." },
+      "Bandar Baharu": { name: "BANDAR BAHARU", rendah: 23, menengah: 7, trend: "+1.7%", advice: "Kapasiti mencukupi: Fokus peningkatan prestasi STEM." },
+      "Pokok Sena": { name: "POKOK SENA", rendah: 20, menengah: 7, trend: "+2.6%", advice: "Membangun: Rancang peluasan sekolah menengah sedia ada." }
+    };
+
+    const selectEl = document.getElementById("districtSelect");
+    const tooltipEl = document.getElementById("tooltip-box");
+    const chartGroup = document.getElementById("chartGroup");
+    const rotateBtn = document.getElementById("rotateBtn");
+
+    Object.keys(fallbackData).forEach(key => {
+      if (key !== "ALL") {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = fallbackData[key].name;
+        selectEl.appendChild(opt);
+      }
+    });
+
+    function updateCharts(key) {
+      const d = fallbackData[key] || fallbackData["ALL"];
+      const total = d.rendah + d.menengah;
+      const pctR = Math.round((d.rendah / total) * 100);
+      const pctM = 100 - pctR;
+
+      const scaleFactor = key === "ALL" ? 500 : 80;
+      const hR = Math.max(0.25, d.rendah / scaleFactor);
+      const hM = Math.max(0.2, d.menengah / scaleFactor);
+
+      const barR = document.getElementById("barRendah");
+      const barM = document.getElementById("barMenengah");
+
+      barR.setAttribute("height", hR);
+      barR.setAttribute("position", `-0.7 ${hR / 2 + 0.04} 0.2`);
+      document.getElementById("lblRendah").setAttribute("value", `Rendah: ${d.rendah}`);
+      document.getElementById("lblRendah").setAttribute("position", `-0.7 ${hR + 0.25} 0.2`);
+
+      barM.setAttribute("height", hM);
+      barM.setAttribute("position", `-0.2 ${hM / 2 + 0.04} 0.2`);
+      document.getElementById("lblMenengah").setAttribute("value", `Menengah: ${d.menengah}`);
+      document.getElementById("lblMenengah").setAttribute("position", `-0.2 ${hM + 0.25} 0.2`);
+
+      document.getElementById("lblTrend").setAttribute("value", `Trend 2017-2025: ${d.trend}`);
+      document.getElementById("kpiTitle").setAttribute("value", d.name);
+      document.getElementById("kpiDetail").setAttribute("value", `Jumlah: ${total} | Nisbah R:M = ${pctR}% : ${pctM}%`);
+      tooltipEl.innerHTML = `<b>${d.name}:</b> ${d.advice}`;
+    }
+
+    selectEl.addEventListener("change", (e) => updateCharts(e.target.value));
+
+    document.querySelectorAll(".clickable").forEach(el => {
+      el.addEventListener("click", () => {
+        const d = fallbackData[selectEl.value] || fallbackData["ALL"];
+        tooltipEl.innerHTML = `<b>Analisis Keputusan (${d.name}):</b> ${d.advice}`;
+      });
+    });
+
+    let rotating = false;
+    let angle = 0;
+    rotateBtn.addEventListener("click", () => {
+      rotating = !rotating;
+      rotateBtn.textContent = rotating ? "Putar Carta: ON" : "Putar Carta: OFF";
+      rotateBtn.style.background = rotating ? "#10b981" : "#0284c7";
+    });
+
+    setInterval(() => {
+      if (rotating) {
+        angle = (angle + 1.5) % 360;
+        chartGroup.setAttribute("rotation", `0 ${angle} 0`);
+      }
+    }, 30);
+
+    updateCharts("ALL");
+  </script>
+</body>
+</html>
