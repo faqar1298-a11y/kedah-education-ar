@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Kedah Education AR Analytics</title>
-  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
   <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
   <style>
     html, body {
@@ -13,20 +13,11 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: transparent !important;
+      background: transparent !important;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    a-scene {
-      position: fixed !important;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 1;
-    }
-
-    /* Panel Kawalan Atas (Slicer & Filter) */
+    /* Panel Kawalan Penapisan Atas (Interaction 1: Filtering & Slicing) */
     #top-ui {
       position: fixed;
       top: 0;
@@ -34,9 +25,9 @@
       width: 100%;
       background: rgba(15, 23, 42, 0.92);
       color: #ffffff;
-      padding: 10px 12px;
+      padding: 9px 12px;
       box-sizing: border-box;
-      z-index: 20;
+      z-index: 100;
       border-bottom: 2px solid #38bdf8;
     }
 
@@ -55,10 +46,10 @@
     }
 
     select, button {
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 6px;
       border: none;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -66,7 +57,7 @@
     select {
       background: #ffffff;
       color: #0f172a;
-      max-width: 155px;
+      max-width: 148px;
     }
 
     button {
@@ -78,25 +69,25 @@
       background: #10b981;
     }
 
-    /* Kad KPI Terapung (Menggantikan papan hitam tersorok) */
+    /* Kad Ringkasan KPI Terapung */
     #kpi-hud {
       position: fixed;
-      top: 82px;
+      top: 78px;
       left: 50%;
       transform: translateX(-50%);
       width: 92%;
       max-width: 420px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.65);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       box-sizing: border-box;
       display: flex;
       justify-content: space-between;
       align-items: center;
       color: #ffffff;
-      z-index: 20;
-      backdrop-filter: blur(4px);
+      z-index: 100;
+      pointer-events: none;
     }
 
     .kpi-item {
@@ -105,35 +96,36 @@
     }
 
     .kpi-label {
-      font-size: 10px;
+      font-size: 9.5px;
       color: #94a3b8;
       text-transform: uppercase;
     }
 
     .kpi-val {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #38bdf8;
     }
 
-    /* Kotak Tooltip & Cadangan Keputusan */
+    /* Kotak Tooltip & Sokongan Keputusan (Decision Support) */
     #tooltip-box {
       position: fixed;
-      bottom: 44px;
+      bottom: 36px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.94);
       color: #f8fafc;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 10px;
       border: 1.5px solid #38bdf8;
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1.35;
       width: 90%;
       max-width: 420px;
       text-align: center;
-      z-index: 20;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      z-index: 100;
+      pointer-events: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
     }
 
     #bottom-guide {
@@ -143,17 +135,17 @@
       width: 100%;
       background: rgba(241, 245, 249, 0.95);
       color: #0f172a;
-      font-size: 10.5px;
+      font-size: 10px;
       padding: 5px 8px;
       text-align: center;
       box-sizing: border-box;
-      z-index: 20;
+      z-index: 100;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. Kawalan Penapisan (Slicing & Filtering) -->
   <div id="top-ui">
     <h1>Kedah Education Immersive Analytics (2017–2025)</h1>
     <div class="controls">
@@ -170,7 +162,6 @@
     </div>
   </div>
 
-  <!-- 2. Kad KPI Proporsi Jelas (Menggantikan papan hitam di belakang bar) -->
   <div id="kpi-hud">
     <div class="kpi-item">
       <div class="kpi-label">Jumlah Sekolah</div>
@@ -186,56 +177,60 @@
     </div>
   </div>
 
-  <!-- 3. Kotak Tooltip Interaktif & Sokongan Keputusan -->
   <div id="tooltip-box">
-    <b>Ketik (Tap)</b> pada mana-mana bar 3D untuk butiran, atau <b>seret jari</b> kiri/kanan untuk pusing carta.
+    Halakan kamera ke <b>Hiro Marker</b>. Ketik bar 3D untuk analisis keputusan atau seret jari untuk pusing 360°.
   </div>
 
   <div id="bottom-guide">
-    <b>Interaksi AR:</b> Tapis Daerah &amp; Tahun • Ketik Bar 3D • Seret jari untuk pusing 360°
+    <b>Interaksi AR:</b> Tapis Daerah &amp; Tahun • Ketik Bar 3D • Seret jari pusing 360°
   </div>
 
   <a-scene
     embedded
-    arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+    arjs="sourceType: webcam; debugUIEnabled: false;"
     vr-mode-ui="enabled: false"
     renderer="logarithmicDepthBuffer: true; alpha: true; antialias: true;"
     cursor="rayOrigin: mouse"
     raycaster="objects: .clickable">
 
-    <a-light type="ambient" color="#ffffff" intensity="0.75"></a-light>
-    <a-light type="directional" color="#ffffff" intensity="0.95" position="2 4 3"></a-light>
-    <a-light type="point" color="#38bdf8" intensity="0.6" position="-2 2 2"></a-light>
+    <a-light type="ambient" color="#ffffff" intensity="0.8"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="0.9" position="2 4 3"></a-light>
+    <a-light type="point" color="#38bdf8" intensity="0.5" position="-2 2 2"></a-light>
 
     <a-entity camera></a-entity>
 
     <a-marker preset="hiro" id="hiroMarker">
-      <a-entity id="tiltContainer" rotation="-65 0 0" position="0 0.15 0">
+      <a-entity id="tiltContainer" rotation="-60 0 0" position="0 0.1 0">
         <a-entity id="chartGroup" rotation="0 0 0">
-          
-          <!-- Tapak Platform Bersih (Tiada lagi papan hitam di belakang!) -->
-          <a-box position="0 0 0" width="2.5" height="0.06" depth="1.3" color="#0f172a" opacity="0.9" metalness="0.4" roughness="0.3"></a-box>
-          <a-box position="0 0.035 0" width="2.54" height="0.015" depth="1.34" color="#38bdf8" opacity="0.7"></a-box>
 
-          <!-- Gelang Penanda Pilihan (Highlight Ring apabila bar diketik) -->
-          <a-ring id="selectRing" position="-0.75 0.05 0" radius-inner="0.26" radius-outer="0.32" rotation="-90 0 0" color="#ffffff" visible="false"></a-ring>
+          <!-- Tapak Platform 3D -->
+          <a-box position="0 0 0" width="2.6" height="0.06" depth="1.4" color="#0f172a" opacity="0.9" metalness="0.3" roughness="0.4"></a-box>
+          <a-box position="0 0.035 0" width="2.64" height="0.015" depth="1.44" color="#38bdf8" opacity="0.75"></a-box>
 
-          <!-- VISUALISASI 1: Carta Bar 3D (Sekolah Rendah vs Menengah) -->
-          <a-box id="barRendah" class="clickable" position="-0.75 0.55 0" width="0.4" height="1.0" depth="0.4" color="#0ea5e9" metalness="0.25" roughness="0.25"></a-box>
-          <a-text id="lblRendah" value="Rendah\n548" position="-0.75 1.25 0" align="center" color="#ffffff" width="2.8"></a-text>
+          <!-- Gelang Penanda Pilihan (Highlight Ring) -->
+          <a-ring id="selectRing" position="-0.8 0.05 -0.1" radius-inner="0.25" radius-outer="0.31" rotation="-90 0 0" color="#ffffff" visible="false"></a-ring>
 
-          <a-box id="barMenengah" class="clickable" position="-0.2 0.35 0" width="0.4" height="0.6" depth="0.4" color="#f59e0b" metalness="0.25" roughness="0.25"></a-box>
-          <a-text id="lblMenengah" value="Menengah\n204" position="-0.2 0.85 0" align="center" color="#ffffff" width="2.8"></a-text>
+          <!-- VISUALISASI 1: Carta Bar 3D Perbandingan Jenis Sekolah -->
+          <a-box id="barRendah" class="clickable" position="-0.8 0.55 -0.1" width="0.4" height="1.0" depth="0.4" color="#0ea5e9" metalness="0.2" roughness="0.3"></a-box>
+          <a-text id="lblRendah" value="Rendah\n548" position="-0.8 1.25 -0.1" align="center" color="#ffffff" width="2.7"></a-text>
 
-          <!-- VISUALISASI 2: Trend Pertumbuhan 2017 -> 2021 -> 2025 -->
-          <a-cylinder id="trend2017" class="clickable" position="0.35 0.25 0" radius="0.1" height="0.42" color="#059669" metalness="0.3" roughness="0.2"></a-cylinder>
-          <a-text id="lbl2017" value="2017" position="0.35 0.62 0" align="center" color="#a7f3d0" width="2.2"></a-text>
+          <a-box id="barMenengah" class="clickable" position="-0.25 0.35 -0.1" width="0.4" height="0.6" depth="0.4" color="#f59e0b" metalness="0.2" roughness="0.3"></a-box>
+          <a-text id="lblMenengah" value="Menengah\n204" position="-0.25 0.85 -0.1" align="center" color="#ffffff" width="2.7"></a-text>
 
-          <a-cylinder id="trend2021" class="clickable" position="0.68 0.32 0" radius="0.1" height="0.56" color="#10b981" metalness="0.3" roughness="0.2"></a-cylinder>
-          <a-text id="lbl2021" value="2021" position="0.68 0.76 0" align="center" color="#a7f3d0" width="2.2"></a-text>
+          <!-- VISUALISASI 2: Carta Trend Pertumbuhan 2017 -> 2021 -> 2025 -->
+          <a-cylinder id="trend2017" class="clickable" position="0.32 0.25 -0.1" radius="0.1" height="0.42" color="#059669" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-text id="lbl2017" value="2017" position="0.32 0.62 -0.1" align="center" color="#a7f3d0" width="2.1"></a-text>
 
-          <a-cylinder id="trend2025" class="clickable" position="1.01 0.42 0" radius="0.1" height="0.76" color="#34d399" metalness="0.3" roughness="0.2"></a-cylinder>
-          <a-text id="lbl2025" value="2025" position="1.01 0.96 0" align="center" color="#ffffff" width="2.4"></a-text>
+          <a-cylinder id="trend2021" class="clickable" position="0.65 0.32 -0.1" radius="0.1" height="0.56" color="#10b981" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-text id="lbl2021" value="2021" position="0.65 0.76 -0.1" align="center" color="#a7f3d0" width="2.1"></a-text>
+
+          <a-cylinder id="trend2025" class="clickable" position="0.98 0.42 -0.1" radius="0.1" height="0.76" color="#34d399" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-text id="lbl2025" value="2025" position="0.98 0.96 -0.1" align="center" color="#ffffff" width="2.3"></a-text>
+
+          <!-- VISUALISASI 3: Bar Proporsi 3D (Peratusan Nisbah Sekolah) -->
+          <a-box id="propRendah" class="clickable" position="-0.27 0.08 0.48" width="1.46" height="0.08" depth="0.16" color="#38bdf8"></a-box>
+          <a-box id="propMenengah" class="clickable" position="0.73 0.08 0.48" width="0.54" height="0.08" depth="0.16" color="#fbbf24"></a-box>
+          <a-text id="lblProp" value="Nisbah 3D: 73% Rendah | 27% Menengah" position="0 0.22 0.48" align="center" color="#e2e8f0" width="2.4"></a-text>
 
         </a-entity>
       </a-entity>
@@ -279,10 +274,10 @@
       }
     });
 
-    function highlightElement(xPos, barEl) {
-      selectRing.setAttribute("position", `${xPos} 0.04 0`);
+    function highlightElement(xPos, zPos, barEl) {
+      selectRing.setAttribute("position", `${xPos} 0.05 ${zPos}`);
       selectRing.setAttribute("visible", "true");
-      barEl.setAttribute("scale", "1.18 1.06 1.18");
+      barEl.setAttribute("scale", "1.16 1.06 1.16");
       setTimeout(() => barEl.setAttribute("scale", "1 1 1"), 260);
     }
 
@@ -298,7 +293,6 @@
       const pctR = Math.round((valR / total) * 100);
       const pctM = 100 - pctR;
 
-      // Kemas kini HUD KPI atas
       document.getElementById("hudTotal").textContent = total;
       document.getElementById("hudRatio").textContent = `${pctR}% : ${pctM}%`;
       document.getElementById("hudTrend").textContent = d.trend;
@@ -311,14 +305,29 @@
       const barM = document.getElementById("barMenengah");
 
       barR.setAttribute("height", hR);
-      barR.setAttribute("position", `-0.75 ${hR / 2 + 0.03} 0`);
+      barR.setAttribute("position", `-0.8 ${hR / 2 + 0.03} -0.1`);
       document.getElementById("lblRendah").setAttribute("value", `Rendah\n${valR}`);
-      document.getElementById("lblRendah").setAttribute("position", `-0.75 ${hR + 0.24} 0`);
+      document.getElementById("lblRendah").setAttribute("position", `-0.8 ${hR + 0.24} -0.1`);
 
       barM.setAttribute("height", hM);
-      barM.setAttribute("position", `-0.2 ${hM / 2 + 0.03} 0`);
+      barM.setAttribute("position", `-0.25 ${hM / 2 + 0.03} -0.1`);
       document.getElementById("lblMenengah").setAttribute("value", `Menengah\n${valM}`);
-      document.getElementById("lblMenengah").setAttribute("position", `-0.2 ${hM + 0.24} 0`);
+      document.getElementById("lblMenengah").setAttribute("position", `-0.25 ${hM + 0.24} -0.1`);
+
+      // Kemas kini Visualisasi 3 (Bar Proporsi 3D)
+      const totalWidth = 2.0;
+      const wR = (pctR / 100) * totalWidth;
+      const wM = totalWidth - wR;
+      const posR = -1.0 + wR / 2;
+      const posM = -1.0 + wR + wM / 2;
+
+      const propR = document.getElementById("propRendah");
+      const propM = document.getElementById("propMenengah");
+      propR.setAttribute("width", wR);
+      propR.setAttribute("position", `${posR} 0.08 0.48`);
+      propM.setAttribute("width", wM);
+      propM.setAttribute("position", `${posM} 0.08 0.48`);
+      document.getElementById("lblProp").setAttribute("value", `Nisbah 3D: ${pctR}% Rendah | ${pctM}% Menengah`);
 
       tooltipEl.innerHTML = `<b>${d.name} (${yr}):</b> ${d.advice}`;
     }
@@ -328,43 +337,54 @@
 
     // Interaksi Ketik (Selection & Tooltip) pada setiap elemen 3D
     document.getElementById("barRendah").addEventListener("click", function() {
-      highlightElement(-0.75, this);
+      highlightElement(-0.8, -0.1, this);
       const d = districtData[selectEl.value];
       const valR = Math.round(d.rendah * yearMultiplier[yearEl.value]);
       tooltipEl.innerHTML = `<b>Sekolah Rendah (${d.name} - ${yearEl.value}):</b> ${valR} buah sekolah. ${d.advice}`;
     });
 
     document.getElementById("barMenengah").addEventListener("click", function() {
-      highlightElement(-0.2, this);
+      highlightElement(-0.25, -0.1, this);
       const d = districtData[selectEl.value];
       const valM = Math.round(d.menengah * yearMultiplier[yearEl.value]);
       tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name} - ${yearEl.value}):</b> ${valM} buah sekolah. ${d.advice}`;
     });
 
     document.getElementById("trend2017").addEventListener("click", function() {
-      highlightElement(0.35, this);
+      highlightElement(0.32, -0.1, this);
       const d = districtData[selectEl.value];
       tooltipEl.innerHTML = `<b>Data Asas 2017 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.92)} sekolah sebelum peluasan kapasiti.`;
     });
 
     document.getElementById("trend2021").addEventListener("click", function() {
-      highlightElement(0.68, this);
+      highlightElement(0.65, -0.1, this);
       const d = districtData[selectEl.value];
       tooltipEl.innerHTML = `<b>Pertengahan 2021 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.96)} sekolah. Fasa pendigitalan bilik darjah.`;
     });
 
     document.getElementById("trend2025").addEventListener("click", function() {
-      highlightElement(1.01, this);
+      highlightElement(0.98, -0.1, this);
       const d = districtData[selectEl.value];
       tooltipEl.innerHTML = `<b>Terkini 2025 (${d.name}):</b> Pertumbuhan keseluruhan <b>${d.trend}</b>. ${d.advice}`;
     });
 
-    // Interaksi Seret Jari (Touch Drag) untuk pusing carta 360 darjah secara manual
+    document.getElementById("propRendah").addEventListener("click", function() {
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
+    });
+
+    document.getElementById("propMenengah").addEventListener("click", function() {
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
+    });
+
+    // Interaksi Seret Jari 360 Darjah (Tidak mengganggu menu atas)
     let currentAngle = 0;
     let isDragging = false;
     let startX = 0;
 
     document.addEventListener("touchstart", (e) => {
+      if (e.target.closest("#top-ui")) return;
       if (e.touches.length === 1) {
         isDragging = true;
         startX = e.touches[0].clientX;
@@ -386,7 +406,7 @@
     let isLaptopMode = true;
     tiltBtn.addEventListener("click", () => {
       isLaptopMode = !isLaptopMode;
-      tiltContainer.setAttribute("rotation", isLaptopMode ? "-65 0 0" : "0 0 0");
+      tiltContainer.setAttribute("rotation", isLaptopMode ? "-60 0 0" : "0 0 0");
       tiltBtn.textContent = isLaptopMode ? "Mod Skrin" : "Mod Meja";
     });
 
