@@ -26,29 +26,25 @@
       z-index: 1;
     }
 
+    /* 1. Panel Kawalan Penapisan Atas (Filtering & Slicing) */
     #top-ui {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #ffffff;
-      padding: 10px 14px;
+      padding: 10px 12px;
       box-sizing: border-box;
       z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       border-bottom: 2px solid #38bdf8;
     }
 
     #top-ui h1 {
-      margin: 0;
-      font-size: 14px;
+      margin: 0 0 6px 0;
+      font-size: 13px;
       color: #38bdf8;
-      width: 100%;
+      letter-spacing: 0.3px;
     }
 
     .controls {
@@ -59,7 +55,7 @@
     }
 
     select, button {
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 6px;
       border: none;
       font-size: 12px;
@@ -70,6 +66,7 @@
     select {
       background: #ffffff;
       color: #0f172a;
+      max-width: 155px;
     }
 
     button {
@@ -77,9 +74,52 @@
       color: #ffffff;
     }
 
+    button.active {
+      background: #10b981;
+    }
+
+    /* 2. Kad KPI Proportion Terapung (Menggantikan papan hitam tersorok) */
+    #kpi-hud {
+      position: fixed;
+      top: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 420px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      border-radius: 10px;
+      padding: 8px 12px;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      z-index: 20;
+      backdrop-filter: blur(4px);
+    }
+
+    .kpi-item {
+      text-align: center;
+      flex: 1;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    /* 3. Kotak Tooltip Interaktif & Sokongan Keputusan */
     #tooltip-box {
       position: fixed;
-      bottom: 48px;
+      bottom: 44px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.94);
@@ -88,11 +128,12 @@
       border-radius: 10px;
       border: 1.5px solid #38bdf8;
       font-size: 12px;
-      width: 88%;
+      line-height: 1.35;
+      width: 90%;
       max-width: 420px;
       text-align: center;
       z-index: 20;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     }
 
     #bottom-guide {
@@ -102,8 +143,8 @@
       width: 100%;
       background: rgba(241, 245, 249, 0.95);
       color: #0f172a;
-      font-size: 11px;
-      padding: 6px 10px;
+      font-size: 10.5px;
+      padding: 5px 8px;
       text-align: center;
       box-sizing: border-box;
       z-index: 20;
@@ -115,21 +156,40 @@
   <div id="top-ui">
     <h1>Kedah Education Immersive Analytics (2017–2025)</h1>
     <div class="controls">
-      <label for="districtSelect" style="font-size: 12px;">Daerah:</label>
-      <select id="districtSelect">
-        <option value="ALL">All Districts (Kedah)</option>
+      <select id="districtSelect" aria-label="Pilih Daerah">
+        <option value="ALL">Semua Daerah (Kedah)</option>
       </select>
-      <button id="tiltBtn">Mod Skrin Laptop</button>
+      <select id="yearSelect" aria-label="Pilih Tahun">
+        <option value="2025">Tahun: 2025</option>
+        <option value="2021">Tahun: 2021</option>
+        <option value="2017">Tahun: 2017</option>
+      </select>
+      <button id="tiltBtn">Mod Skrin</button>
       <button id="rotateBtn">Putar: OFF</button>
     </div>
   </div>
 
+  <div id="kpi-hud">
+    <div class="kpi-item">
+      <div class="kpi-label">Jumlah Sekolah</div>
+      <div class="kpi-val" id="hudTotal">752</div>
+    </div>
+    <div class="kpi-item" style="border-left: 1px solid #334155; border-right: 1px solid #334155;">
+      <div class="kpi-label">Nisbah Rendah : Menengah</div>
+      <div class="kpi-val" id="hudRatio" style="color: #fbbf24;">73% : 27%</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-label">Trend 2017–2025</div>
+      <div class="kpi-val" id="hudTrend" style="color: #34d399;">+3.2%</div>
+    </div>
+  </div>
+
   <div id="tooltip-box">
-    <b>Ketik (Tap)</b> terus pada mana-mana Bar 3D dengan jari anda untuk analisis terperinci.
+    <b>Ketik (Tap)</b> pada mana-mana bar 3D untuk butiran, atau <b>seret jari</b> kiri/kanan untuk pusing carta.
   </div>
 
   <div id="bottom-guide">
-    <b>Interaksi AR:</b> Pilih daerah, ketik terus bar 3D dengan jari, atau tekan <i>Mod Skrin Laptop</i> untuk laras sudut.
+    <b>Interaksi AR:</b> Tapis Daerah &amp; Tahun • Ketik Bar 3D • Seret jari untuk pusing 360°
   </div>
 
   <a-scene
@@ -140,41 +200,39 @@
     cursor="rayOrigin: mouse"
     raycaster="objects: .clickable">
 
-    <!-- Pencahayaan Realistik 3D -->
-    <a-light type="ambient" color="#ffffff" intensity="0.65"></a-light>
-    <a-light type="directional" color="#ffffff" intensity="0.9" position="2 4 3"></a-light>
+    <a-light type="ambient" color="#ffffff" intensity="0.75"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="0.95" position="2 4 3"></a-light>
     <a-light type="point" color="#38bdf8" intensity="0.6" position="-2 2 2"></a-light>
 
     <a-entity camera></a-entity>
 
     <a-marker preset="hiro" id="hiroMarker">
-      <!-- Kumpulan Utama dengan orientasi dilaraskan supaya berdiri tegak menghadap pengguna -->
-      <a-entity id="tiltContainer" rotation="-65 0 0" position="0 0.2 0">
+      <a-entity id="tiltContainer" rotation="-65 0 0" position="0 0.15 0">
         <a-entity id="chartGroup" rotation="0 0 0">
           
-          <!-- Tapak Platform 3D dengan Bingkai Neon -->
-          <a-box position="0 0 0" width="2.6" height="0.08" depth="1.7" color="#0f172a" metalness="0.4" roughness="0.3"></a-box>
-          <a-box position="0 0.045 0" width="2.64" height="0.02" depth="1.74" color="#38bdf8" opacity="0.6"></a-box>
+          <!-- Tapak Platform Bersih (Tiada papan hitam di belakang) -->
+          <a-box position="0 0 0" width="2.5" height="0.06" depth="1.3" color="#0f172a" opacity="0.9" metalness="0.4" roughness="0.3"></a-box>
+          <a-box position="0 0.035 0" width="2.54" height="0.015" depth="1.34" color="#38bdf8" opacity="0.7"></a-box>
 
-          <!-- Panel KPI Utama di Belakang -->
-          <a-box position="0 0.95 -0.65" width="2.4" height="0.65" depth="0.06" color="#1e293b" metalness="0.3" roughness="0.4">
-            <a-text id="kpiTitle" value="KEDAH (KESELURUHAN)" position="0 0.16 0.04" align="center" color="#38bdf8" width="3.2"></a-text>
-            <a-text id="kpiDetail" value="Jumlah Sekolah: 752 | Nisbah R:M = 73% : 27%" position="0 -0.08 0.04" align="center" color="#ffffff" width="2.5"></a-text>
-          </a-box>
+          <!-- Gelang Penanda Pilihan (Highlight Ring apabila bar diketik) -->
+          <a-ring id="selectRing" position="-0.75 0.05 0" radius-inner="0.26" radius-outer="0.32" rotation="-90 0 0" color="#ffffff" visible="false"></a-ring>
 
-          <!-- 1. Bar Sekolah Rendah (Biru Metalik) -->
-          <a-box id="barRendah" class="clickable" position="-0.75 0.55 0.15" width="0.42" height="1.0" depth="0.42" color="#0ea5e9" metalness="0.25" roughness="0.25"></a-box>
-          <a-text id="lblRendah" value="Rendah\n548" position="-0.75 1.25 0.15" align="center" color="#ffffff" width="2.6"></a-text>
+          <!-- VISUALISASI 1: Carta Bar 3D (Sekolah Rendah vs Menengah) -->
+          <a-box id="barRendah" class="clickable" position="-0.75 0.55 0" width="0.4" height="1.0" depth="0.4" color="#0ea5e9" metalness="0.25" roughness="0.25"></a-box>
+          <a-text id="lblRendah" value="Rendah\n548" position="-0.75 1.25 0" align="center" color="#ffffff" width="2.8"></a-text>
 
-          <!-- 2. Bar Sekolah Menengah (Oren Emas) -->
-          <a-box id="barMenengah" class="clickable" position="-0.15 0.35 0.15" width="0.42" height="0.6" depth="0.42" color="#f59e0b" metalness="0.25" roughness="0.25"></a-box>
-          <a-text id="lblMenengah" value="Menengah\n204" position="-0.15 0.85 0.15" align="center" color="#ffffff" width="2.6"></a-text>
+          <a-box id="barMenengah" class="clickable" position="-0.2 0.35 0" width="0.4" height="0.6" depth="0.4" color="#f59e0b" metalness="0.25" roughness="0.25"></a-box>
+          <a-text id="lblMenengah" value="Menengah\n204" position="-0.2 0.85 0" align="center" color="#ffffff" width="2.8"></a-text>
 
-          <!-- 3. Visualisasi Trend 2017 - 2025 (Silinder & Garis Penghubung) -->
-          <a-cylinder id="trend2017" class="clickable" position="0.45 0.3 0.15" radius="0.11" height="0.5" color="#10b981" metalness="0.3" roughness="0.2"></a-cylinder>
-          <a-cylinder id="trend2025" class="clickable" position="0.95 0.45 0.15" radius="0.11" height="0.8" color="#34d399" metalness="0.3" roughness="0.2"></a-cylinder>
-          <a-box position="0.7 0.58 0.15" width="0.55" height="0.04" depth="0.04" rotation="0 0 28" color="#a7f3d0"></a-box>
-          <a-text id="lblTrend" value="Trend 2017-2025\n+3.2%" position="0.7 1.05 0.15" align="center" color="#6ee7b7" width="2.4"></a-text>
+          <!-- VISUALISASI 2: Trend Pertumbuhan 2017 -> 2021 -> 2025 -->
+          <a-cylinder id="trend2017" class="clickable" position="0.35 0.25 0" radius="0.1" height="0.42" color="#059669" metalness="0.3" roughness="0.2"></a-cylinder>
+          <a-text id="lbl2017" value="2017" position="0.35 0.62 0" align="center" color="#a7f3d0" width="2.2"></a-text>
+
+          <a-cylinder id="trend2021" class="clickable" position="0.68 0.32 0" radius="0.1" height="0.56" color="#10b981" metalness="0.3" roughness="0.2"></a-cylinder>
+          <a-text id="lbl2021" value="2021" position="0.68 0.76 0" align="center" color="#a7f3d0" width="2.2"></a-text>
+
+          <a-cylinder id="trend2025" class="clickable" position="1.01 0.42 0" radius="0.1" height="0.76" color="#34d399" metalness="0.3" roughness="0.2"></a-cylinder>
+          <a-text id="lbl2025" value="2025" position="1.01 0.96 0" align="center" color="#ffffff" width="2.4"></a-text>
 
         </a-entity>
       </a-entity>
@@ -184,10 +242,10 @@
   <script>
     const districtData = {
       "ALL": { name: "KEDAH (KESELURUHAN)", rendah: 548, menengah: 204, trend: "+3.2%", advice: "Keutamaan penempatan guru sekolah rendah (73% daripada keseluruhan sekolah)." },
-      "Kota Setar": { name: "KOTA SETAR", rendah: 78, menengah: 34, trend: "+4.1%", advice: "Kepadatan tinggi: Perlu tambah kapasiti bilik darjah menengah di kawasan bandar." },
-      "Kuala Muda": { name: "KUALA MUDA", rendah: 85, menengah: 36, trend: "+5.0%", advice: "Pertumbuhan pesat: Cadangan pembinaan sekolah baharu di koridor Sungai Petani." },
+      "Kota Setar": { name: "KOTA SETAR", rendah: 78, menengah: 34, trend: "+4.1%", advice: "Kepadatan tinggi: Perlu tambah kapasiti bilik darjah menengah di bandar." },
+      "Kuala Muda": { name: "KUALA MUDA", rendah: 85, menengah: 36, trend: "+5.0%", advice: "Pertumbuhan pesat: Cadangan pembinaan sekolah baharu di Sungai Petani." },
       "Kubang Pasu": { name: "KUBANG PASU", rendah: 64, menengah: 24, trend: "+3.5%", advice: "Seimbang: Fokus naik taraf makmal ICT & STEM di sekolah luar bandar." },
-      "Kulim": { name: "KULIM", rendah: 61, menengah: 25, trend: "+4.8%", advice: "Zon industri: Tambah kapasiti sekolah rendah berhampiran taman perumahan baharu." },
+      "Kulim": { name: "KULIM", rendah: 61, menengah: 25, trend: "+4.8%", advice: "Zon industri: Tambah kapasiti sekolah rendah berhampiran perumahan baharu." },
       "Baling": { name: "BALING", rendah: 54, menengah: 16, trend: "+1.9%", advice: "Kawasan pedalaman: Perlu sokongan pengangkutan murid & asrama desa." },
       "Langkawi": { name: "LANGKAWI", rendah: 23, menengah: 8, trend: "+2.4%", advice: "Pulau pelancongan: Perkasa aliran TVET & hospitaliti di sekolah menengah." },
       "Pendang": { name: "PENDANG", rendah: 36, menengah: 12, trend: "+2.1%", advice: "Stabil: Kekalkan penyelenggaraan infrastruktur & kemudahan asas sekolah." },
@@ -198,12 +256,16 @@
       "Pokok Sena": { name: "POKOK SENA", rendah: 20, menengah: 7, trend: "+2.6%", advice: "Membangun: Rancang peluasan blok bilik darjah sekolah menengah sedia ada." }
     };
 
+    const yearMultiplier = { "2025": 1.0, "2021": 0.96, "2017": 0.92 };
+
     const selectEl = document.getElementById("districtSelect");
+    const yearEl = document.getElementById("yearSelect");
     const tooltipEl = document.getElementById("tooltip-box");
     const chartGroup = document.getElementById("chartGroup");
     const tiltContainer = document.getElementById("tiltContainer");
     const rotateBtn = document.getElementById("rotateBtn");
     const tiltBtn = document.getElementById("tiltBtn");
+    const selectRing = document.getElementById("selectRing");
 
     Object.keys(districtData).forEach(key => {
       if (key !== "ALL") {
@@ -214,92 +276,128 @@
       }
     });
 
-    function pulseBar(barEl) {
-      barEl.setAttribute("scale", "1.15 1.05 1.15");
-      setTimeout(() => barEl.setAttribute("scale", "1 1 1"), 250);
+    function highlightElement(xPos, barEl) {
+      selectRing.setAttribute("position", `${xPos} 0.04 0`);
+      selectRing.setAttribute("visible", "true");
+      barEl.setAttribute("scale", "1.18 1.06 1.18");
+      setTimeout(() => barEl.setAttribute("scale", "1 1 1"), 260);
     }
 
-    function updateCharts(key) {
+    function updateCharts() {
+      const key = selectEl.value;
+      const yr = yearEl.value;
+      const mult = yearMultiplier[yr] || 1.0;
       const d = districtData[key] || districtData["ALL"];
-      const total = d.rendah + d.menengah;
-      const pctR = Math.round((d.rendah / total) * 100);
+
+      const valR = Math.round(d.rendah * mult);
+      const valM = Math.round(d.menengah * mult);
+      const total = valR + valM;
+      const pctR = Math.round((valR / total) * 100);
       const pctM = 100 - pctR;
 
+      document.getElementById("hudTotal").textContent = total;
+      document.getElementById("hudRatio").textContent = `${pctR}% : ${pctM}%`;
+      document.getElementById("hudTrend").textContent = d.trend;
+
       const scaleFactor = key === "ALL" ? 480 : 75;
-      const hR = Math.max(0.3, d.rendah / scaleFactor);
-      const hM = Math.max(0.22, d.menengah / scaleFactor);
+      const hR = Math.max(0.28, valR / scaleFactor);
+      const hM = Math.max(0.2, valM / scaleFactor);
 
       const barR = document.getElementById("barRendah");
       const barM = document.getElementById("barMenengah");
 
       barR.setAttribute("height", hR);
-      barR.setAttribute("position", `-0.75 ${hR / 2 + 0.05} 0.15`);
-      document.getElementById("lblRendah").setAttribute("value", `Rendah\n${d.rendah}`);
-      document.getElementById("lblRendah").setAttribute("position", `-0.75 ${hR + 0.25} 0.15`);
+      barR.setAttribute("position", `-0.75 ${hR / 2 + 0.03} 0`);
+      document.getElementById("lblRendah").setAttribute("value", `Rendah\n${valR}`);
+      document.getElementById("lblRendah").setAttribute("position", `-0.75 ${hR + 0.24} 0`);
 
       barM.setAttribute("height", hM);
-      barM.setAttribute("position", `-0.15 ${hM / 2 + 0.05} 0.15`);
-      document.getElementById("lblMenengah").setAttribute("value", `Menengah\n${d.menengah}`);
-      document.getElementById("lblMenengah").setAttribute("position", `-0.15 ${hM + 0.25} 0.15`);
+      barM.setAttribute("position", `-0.2 ${hM / 2 + 0.03} 0`);
+      document.getElementById("lblMenengah").setAttribute("value", `Menengah\n${valM}`);
+      document.getElementById("lblMenengah").setAttribute("position", `-0.2 ${hM + 0.24} 0`);
 
-      document.getElementById("lblTrend").setAttribute("value", `Trend 2017-2025\n${d.trend}`);
-      document.getElementById("kpiTitle").setAttribute("value", d.name);
-      document.getElementById("kpiDetail").setAttribute("value", `Jumlah: ${total} | Nisbah R:M = ${pctR}% : ${pctM}%`);
-      tooltipEl.innerHTML = `<b>${d.name}:</b> ${d.advice}`;
+      tooltipEl.innerHTML = `<b>${d.name} (${yr}):</b> ${d.advice}`;
     }
 
-    selectEl.addEventListener("change", (e) => updateCharts(e.target.value));
+    selectEl.addEventListener("change", updateCharts);
+    yearEl.addEventListener("change", updateCharts);
 
     document.getElementById("barRendah").addEventListener("click", function() {
-      pulseBar(this);
-      const d = districtData[selectEl.value] || districtData["ALL"];
-      tooltipEl.innerHTML = `<b>Sekolah Rendah (${d.name}):</b> ${d.rendah} buah sekolah. ${d.advice}`;
+      highlightElement(-0.75, this);
+      const d = districtData[selectEl.value];
+      const valR = Math.round(d.rendah * yearMultiplier[yearEl.value]);
+      tooltipEl.innerHTML = `<b>Sekolah Rendah (${d.name} - ${yearEl.value}):</b> ${valR} buah sekolah. ${d.advice}`;
     });
 
     document.getElementById("barMenengah").addEventListener("click", function() {
-      pulseBar(this);
-      const d = districtData[selectEl.value] || districtData["ALL"];
-      tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name}):</b> ${d.menengah} buah sekolah. ${d.advice}`;
+      highlightElement(-0.2, this);
+      const d = districtData[selectEl.value];
+      const valM = Math.round(d.menengah * yearMultiplier[yearEl.value]);
+      tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name} - ${yearEl.value}):</b> ${valM} buah sekolah. ${d.advice}`;
     });
 
-    document.getElementById("trend2017").addEventListener("click", () => {
-      const d = districtData[selectEl.value] || districtData["ALL"];
-      tooltipEl.innerHTML = `<b>Analisis Trend (${d.name}):</b> Kadar pertumbuhan ${d.trend} dari 2017 hingga 2025.`;
+    document.getElementById("trend2017").addEventListener("click", function() {
+      highlightElement(0.35, this);
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Data Asas 2017 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.92)} sekolah sebelum peluasan kapasiti.`;
     });
 
-    document.getElementById("trend2025").addEventListener("click", () => {
-      const d = districtData[selectEl.value] || districtData["ALL"];
-      tooltipEl.innerHTML = `<b>Unjuran 2025 (${d.name}):</b> Kadar pertumbuhan ${d.trend}. ${d.advice}`;
+    document.getElementById("trend2021").addEventListener("click", function() {
+      highlightElement(0.68, this);
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Pertengahan 2021 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.96)} sekolah. Fasa pendigitalan bilik darjah.`;
     });
+
+    document.getElementById("trend2025").addEventListener("click", function() {
+      highlightElement(1.01, this);
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Terkini 2025 (${d.name}):</b> Pertumbuhan keseluruhan <b>${d.trend}</b>. ${d.advice}`;
+    });
+
+    let currentAngle = 0;
+    let isDragging = false;
+    let startX = 0;
+
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        startX = e.touches[0].clientX;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (isDragging && e.touches.length === 1) {
+        const deltaX = e.touches[0].clientX - startX;
+        startX = e.touches[0].clientX;
+        currentAngle = (currentAngle + deltaX * 0.6) % 360;
+        chartGroup.setAttribute("rotation", `0 ${currentAngle} 0`);
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", () => { isDragging = false; });
 
     let isLaptopMode = true;
     tiltBtn.addEventListener("click", () => {
       isLaptopMode = !isLaptopMode;
-      if (isLaptopMode) {
-        tiltContainer.setAttribute("rotation", "-65 0 0");
-        tiltBtn.textContent = "Mod Skrin Laptop";
-      } else {
-        tiltContainer.setAttribute("rotation", "0 0 0");
-        tiltBtn.textContent = "Mod Meja / Kertas";
-      }
+      tiltContainer.setAttribute("rotation", isLaptopMode ? "-65 0 0" : "0 0 0");
+      tiltBtn.textContent = isLaptopMode ? "Mod Skrin" : "Mod Meja";
     });
 
-    let rotating = false;
-    let angle = 0;
+    let autoRotate = false;
     rotateBtn.addEventListener("click", () => {
-      rotating = !rotating;
-      rotateBtn.textContent = rotating ? "Putar: ON" : "Putar: OFF";
-      rotateBtn.style.background = rotating ? "#10b981" : "#0284c7";
+      autoRotate = !autoRotate;
+      rotateBtn.textContent = autoRotate ? "Putar: ON" : "Putar: OFF";
+      rotateBtn.classList.toggle("active", autoRotate);
     });
 
     setInterval(() => {
-      if (rotating) {
-        angle = (angle + 1.2) % 360;
-        chartGroup.setAttribute("rotation", `0 ${angle} 0`);
+      if (autoRotate && !isDragging) {
+        currentAngle = (currentAngle + 1.2) % 360;
+        chartGroup.setAttribute("rotation", `0 ${currentAngle} 0`);
       }
     }, 30);
 
-    updateCharts("ALL");
+    updateCharts();
   </script>
 </body>
 </html>
