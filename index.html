@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Kedah Education AR Analytics - SDCRK3083</title>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <style>
+    body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    #ui-panel {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 999;
+      background: rgba(15, 23, 42, 0.9); color: #f8fafc; padding: 12px 14px;
+      border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    #ui-panel h3 { margin: 0 0 8px 0; font-size: 14px; color: #38bdf8; letter-spacing: 0.3px; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    select, button {
+      padding: 6px 10px; border-radius: 6px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    select { background: #f8fafc; color: #0f172a; }
+    button { background: #0284c7; color: #fff; }
+    button:active { background: #0369a1; }
+    #tooltip-box {
+      position: fixed; bottom: 14px; left: 10px; right: 10px; z-index: 999;
+      background: rgba(255, 255, 255, 0.96); color: #0f172a; padding: 12px 15px;
+      border-left: 6px solid #0284c7; border-radius: 8px; font-size: 13px;
+      line-height: 1.45; box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTERAKSI 1: Slicer Daerah Kedah & Kawalan Putaran -->
+  <div id="ui-panel">
+    <h3>Kedah Education Immersive Analytics (2017–2025)</h3>
+    <div class="controls">
+      <label for="districtSelect" style="font-size: 13px;">Daerah:</label>
+      <select id="districtSelect" onchange="updateARVisuals()">
+        <option value="All Districts">All Districts (Kedah)</option>
+      </select>
+      <button onclick="toggleRotation()">Putar Carta: OFF</button>
+      <span id="totalBadge" style="font-size: 13px; font-weight: bold; color: #facc15; margin-left: auto;">Jumlah: 7,000</span>
+    </div>
+  </div>
+
+  <!-- INTERAKSI 2: Panel Tooltip & Sokongan Keputusan Pendidikan -->
+  <div id="tooltip-box">
+    <strong>Panduan Interaksi AR:</strong> Halakan kamera ke penanda <b>Hiro</b>. Pilih daerah di atas atau ketik (tap) pada mana-mana <b>Bar 3D</b> untuk lihat analisis & cadangan keputusan.
+  </div>
+
+  <!-- RUANG AR 3D (Dioptimumkan 640x480 untuk prestasi lancar) -->
+  <a-scene
+    embedded
+    arjs="sourceType: webcam; sourceWidth: 640
