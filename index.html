@@ -236,12 +236,11 @@
   </div>
 
   <a-scene
+    id="arScene"
     embedded
     arjs="sourceType: webcam; debugUIEnabled: false;"
     vr-mode-ui="enabled: false"
-    renderer="alpha: true; antialias: true;"
-    cursor="rayOrigin: mouse"
-    raycaster="objects: .clickable">
+    renderer="alpha: true; antialias: true;">
 
     <a-light type="ambient" color="#ffffff" intensity="0.9"></a-light>
     <a-light type="directional" color="#ffffff" intensity="0.9" position="2 4 3"></a-light>
@@ -261,44 +260,53 @@
           <a-box position="0 0 0" width="2.65" height="0.06" depth="1.5" color="#0f172a" opacity="0.92" metalness="0.3" roughness="0.4"></a-box>
           <a-box position="0 0.035 0" width="2.69" height="0.015" depth="1.54" color="#38bdf8" opacity="0.8"></a-box>
 
-          <!-- Gelang Penanda Pilihan -->
-          <a-ring id="selectRing" position="-0.8 0.05 -0.15" radius-inner="0.25" radius-outer="0.31" rotation="-90 0 0" color="#ffffff" visible="false"></a-ring>
+          <!-- Gelang Penanda Pilihan Aktif (Anti-Glitch & Terang Semua Sudut) -->
+          <a-ring id="selectRing" position="-0.8 0.065 -0.15" radius-inner="0.23" radius-outer="0.31" rotation="-90 0 0" material="color: #ffffff; shader: flat; side: double;" visible="false"></a-ring>
 
           <!-- VISUALISASI 1: Carta Bar 3D -->
-          <a-box id="barRendah" class="clickable" position="-0.8 0.55 -0.15" width="0.4" height="1.0" depth="0.4" color="#0ea5e9" metalness="0.2" roughness="0.3"></a-box>
+          <a-box id="barRendah" position="-0.8 0.55 -0.15" width="0.4" height="1.0" depth="0.4" color="#0ea5e9" metalness="0.2" roughness="0.3"></a-box>
+          <a-box id="hitRendah" position="-0.8 0.65 -0.15" width="0.56" height="1.45" depth="0.56" material="opacity: 0; transparent: true; depthWrite: false;"></a-box>
           <a-entity id="lblRendahGroup" position="-0.8 1.28 -0.15">
             <a-plane width="0.62" height="0.28" color="#0f172a" opacity="0.94"></a-plane>
             <a-text id="lblRendah" value="Rendah\n548" position="0 0 0.01" align="center" color="#38bdf8" width="2.7"></a-text>
           </a-entity>
 
-          <a-box id="barMenengah" class="clickable" position="-0.22 0.35 -0.15" width="0.4" height="0.6" depth="0.4" color="#f59e0b" metalness="0.2" roughness="0.3"></a-box>
+          <a-box id="barMenengah" position="-0.22 0.35 -0.15" width="0.4" height="0.6" depth="0.4" color="#f59e0b" metalness="0.2" roughness="0.3"></a-box>
+          <a-box id="hitMenengah" position="-0.22 0.55 -0.15" width="0.56" height="1.25" depth="0.56" material="opacity: 0; transparent: true; depthWrite: false;"></a-box>
           <a-entity id="lblMenengahGroup" position="-0.22 0.88 -0.15">
             <a-plane width="0.72" height="0.28" color="#0f172a" opacity="0.94"></a-plane>
             <a-text id="lblMenengah" value="Menengah\n204" position="0 0 0.01" align="center" color="#fbbf24" width="2.7"></a-text>
           </a-entity>
 
           <!-- VISUALISASI 2: Trend Pertumbuhan 2017 -> 2021 -> 2025 -->
-          <a-cylinder id="trend2017" class="clickable" position="0.36 0.25 -0.15" radius="0.1" height="0.42" color="#059669" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-cylinder id="trend2017" position="0.36 0.25 -0.15" radius="0.1" height="0.42" color="#059669" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-box id="hit2017" position="0.36 0.42 -0.15" width="0.31" height="0.9" depth="0.46" material="opacity: 0; transparent: true; depthWrite: false;"></a-box>
           <a-entity position="0.36 0.62 -0.15">
             <a-plane width="0.36" height="0.16" color="#0f172a" opacity="0.94"></a-plane>
             <a-text id="lbl2017" value="2017" position="0 0 0.01" align="center" color="#a7f3d0" width="2.2"></a-text>
           </a-entity>
 
-          <a-cylinder id="trend2021" class="clickable" position="0.69 0.32 -0.15" radius="0.1" height="0.56" color="#10b981" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-cylinder id="trend2021" position="0.69 0.32 -0.15" radius="0.1" height="0.56" color="#10b981" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-box id="hit2021" position="0.69 0.48 -0.15" width="0.31" height="1.05" depth="0.46" material="opacity: 0; transparent: true; depthWrite: false;"></a-box>
           <a-entity position="0.69 0.76 -0.15">
             <a-plane width="0.36" height="0.16" color="#0f172a" opacity="0.94"></a-plane>
             <a-text id="lbl2021" value="2021" position="0 0 0.01" align="center" color="#a7f3d0" width="2.2"></a-text>
           </a-entity>
 
-          <a-cylinder id="trend2025" class="clickable" position="1.02 0.42 -0.15" radius="0.1" height="0.76" color="#34d399" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-cylinder id="trend2025" position="1.02 0.42 -0.15" radius="0.1" height="0.76" color="#34d399" metalness="0.25" roughness="0.25"></a-cylinder>
+          <a-box id="hit2025" position="1.02 0.56 -0.15" width="0.34" height="1.2" depth="0.46" material="opacity: 0; transparent: true; depthWrite: false;"></a-box>
           <a-entity position="1.02 0.96 -0.15">
             <a-plane width="0.38" height="0.16" color="#0f172a" opacity="0.94"></a-plane>
             <a-text id="lbl2025" value="2025" position="0 0 0.01" align="center" color="#ffffff" width="2.3"></a-text>
           </a-entity>
 
           <!-- VISUALISASI 3: Bar Proporsi 3D -->
-          <a-box id="propRendah" class="clickable" position="-0.27 0.08 0.38" width="1.46" height="0.08" depth="0.16" color="#38bdf8"></a-box>
-          <a-box id="propMenengah" class="clickable" position="0.73 0.08 0.38" width="0.54" height="0.08" depth="0.16" color="#fbbf24"></a-box>
+          <a-box id="propRendah" position="-0.27 0.08 0.38" width="1.46" height="0.08" depth="0.16" color="#38bdf8"></a-box>
+          <a-box id="hitPropRendah" position="-0.27 0.16 0.38" width="1.46" height="0.36" depth="0.44" material="opacity: 0; transparent: true; depthWrite: false;"></a-box>
+
+          <a-box id="propMenengah" position="0.73 0.08 0.38" width="0.54" height="0.08" depth="0.16" color="#fbbf24"></a-box>
+          <a-box id="hitPropMenengah" position="0.73 0.16 0.38" width="0.54" height="0.36" depth="0.44" material="opacity: 0; transparent: true; depthWrite: false;"></a-box>
+
           <a-entity position="0 0.16 0.62" rotation="-25 0 0">
             <a-plane width="1.95" height="0.18" color="#0f172a" opacity="0.95"></a-plane>
             <a-text id="lblProp" value="Nisbah: 73% Rendah | 27% Menengah" position="0 0 0.01" align="center" color="#ffffff" width="2.4"></a-text>
@@ -328,6 +336,7 @@
 
     const yearMultiplier = { "2025": 1.0, "2021": 0.96, "2017": 0.92 };
 
+    const arScene = document.getElementById("arScene");
     const selectEl = document.getElementById("districtSelect");
     const yearEl = document.getElementById("yearSelect");
     const tooltipEl = document.getElementById("tooltip-box");
@@ -361,6 +370,12 @@
     let isDragging = false;
     let startX = 0;
     let startY = 0;
+    let downX = 0;
+    let downY = 0;
+    let activePulseTimer = null;
+    let activeBarEl = null;
+    let currentPropPosR = -0.27;
+    let currentPropPosM = 0.73;
 
     function applyRotation() {
       if (chartGroup) {
@@ -403,7 +418,7 @@
         galleryBtn.textContent = "Guna Kamera";
         galleryBtn.classList.add("in-gallery");
         tiltBtn.style.display = "none";
-        tooltipEl.innerHTML = "<b>Imbasan Galeri Berjaya:</b> Ketik bar 3D atau seret jari (atas/bawah/kiri/kanan) untuk pusing.";
+        tooltipEl.innerHTML = "<b>Imbasan Galeri Berjaya:</b> Ketik mana-mana carta 3D atau seret jari untuk pusing 360°.";
       };
       reader.readAsDataURL(file);
       markerFileInput.value = "";
@@ -429,57 +444,32 @@
       applyRotation();
     });
 
-    document.addEventListener("touchstart", (e) => {
-      if (e.target.closest("#top-ui")) return;
-      if (e.touches.length === 1) {
-        isDragging = true;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
+    // Penanda Lingkaran Putih Anti-Glitch untuk Semua Elemen
+    function showRingAt(xPos, yPos, zPos, barEl, isPropBar = false) {
+      if (activePulseTimer) {
+        clearTimeout(activePulseTimer);
+        activePulseTimer = null;
       }
-    }, { passive: true });
-
-    document.addEventListener("touchmove", (e) => {
-      if (isDragging && e.touches.length === 1) {
-        const deltaX = e.touches[0].clientX - startX;
-        const deltaY = e.touches[0].clientY - startY;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-
-        rotY = (rotY + deltaX * 0.6) % 360;
-        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
-        applyRotation();
+      if (activeBarEl) {
+        activeBarEl.setAttribute("scale", "1 1 1");
       }
-    }, { passive: true });
 
-    document.addEventListener("touchend", () => { isDragging = false; });
-
-    document.addEventListener("mousedown", (e) => {
-      if (e.target.closest("#top-ui")) return;
-      isDragging = true;
-      startX = e.clientX;
-      startY = e.clientY;
-    });
-
-    document.addEventListener("mousemove", (e) => {
-      if (isDragging) {
-        const deltaX = e.clientX - startX;
-        const deltaY = e.clientY - startY;
-        startX = e.clientX;
-        startY = e.clientY;
-
-        rotY = (rotY + deltaX * 0.6) % 360;
-        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
-        applyRotation();
+      if (selectRing && selectRing.object3D) {
+        selectRing.object3D.position.set(xPos, yPos, zPos);
+        selectRing.object3D.visible = true;
+        selectRing.setAttribute("position", `${xPos} ${yPos} ${zPos}`);
+        selectRing.setAttribute("visible", "true");
+        selectRing.setAttribute("scale", isPropBar ? "0.75 0.75 0.75" : "1 1 1");
       }
-    });
 
-    document.addEventListener("mouseup", () => { isDragging = false; });
-
-    function highlightElement(xPos, zPos, barEl) {
-      selectRing.setAttribute("position", `${xPos} 0.05 ${zPos}`);
-      selectRing.setAttribute("visible", "true");
-      barEl.setAttribute("scale", "1.16 1.06 1.16");
-      setTimeout(() => barEl.setAttribute("scale", "1 1 1"), 260);
+      if (barEl) {
+        activeBarEl = barEl;
+        barEl.setAttribute("scale", isPropBar ? "1.03 1.35 1.15" : "1.15 1.06 1.15");
+        activePulseTimer = setTimeout(() => {
+          barEl.setAttribute("scale", "1 1 1");
+          activeBarEl = null;
+        }, 240);
+      }
     }
 
     function updateCharts() {
@@ -518,78 +508,175 @@
       const totalWidth = 2.0;
       const wR = (pctR / 100) * totalWidth;
       const wM = totalWidth - wR;
-      const posR = -1.0 + wR / 2;
-      const posM = -1.0 + wR + wM / 2;
+      currentPropPosR = -1.0 + wR / 2;
+      currentPropPosM = -1.0 + wR + wM / 2;
 
       const propR = document.getElementById("propRendah");
       const propM = document.getElementById("propMenengah");
+      const hitPropR = document.getElementById("hitPropRendah");
+      const hitPropM = document.getElementById("hitPropMenengah");
+
       propR.setAttribute("width", wR);
-      propR.setAttribute("position", `${posR} 0.08 0.38`);
+      propR.setAttribute("position", `${currentPropPosR} 0.08 0.38`);
+      hitPropR.setAttribute("width", Math.max(0.35, wR));
+      hitPropR.setAttribute("position", `${currentPropPosR} 0.16 0.38`);
+
       propM.setAttribute("width", wM);
-      propM.setAttribute("position", `${posM} 0.08 0.38`);
+      propM.setAttribute("position", `${currentPropPosM} 0.08 0.38`);
+      hitPropM.setAttribute("width", Math.max(0.35, wM));
+      hitPropM.setAttribute("position", `${currentPropPosM} 0.16 0.38`);
+
       document.getElementById("lblProp").setAttribute("value", `Nisbah: ${pctR}% Rendah | ${pctM}% Menengah`);
 
       tooltipEl.innerHTML = `<b>${d.name} (${yr}):</b> ${d.advice}`;
     }
 
+    function triggerElementAction(targetType) {
+      const d = districtData[selectEl.value];
+      if (targetType === "rendah") {
+        showRingAt(-0.8, 0.065, -0.15, document.getElementById("barRendah"), false);
+        const valR = Math.round(d.rendah * yearMultiplier[yearEl.value]);
+        tooltipEl.innerHTML = `<b>Sekolah Rendah (${d.name} - ${yearEl.value}):</b> ${valR} buah sekolah. ${d.advice}`;
+      } else if (targetType === "menengah") {
+        showRingAt(-0.22, 0.065, -0.15, document.getElementById("barMenengah"), false);
+        const valM = Math.round(d.menengah * yearMultiplier[yearEl.value]);
+        tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name} - ${yearEl.value}):</b> ${valM} buah sekolah. ${d.advice}`;
+      } else if (targetType === "2017") {
+        yearEl.value = "2017";
+        updateCharts();
+        showRingAt(0.36, 0.065, -0.15, document.getElementById("trend2017"), false);
+        tooltipEl.innerHTML = `<b>Data Asas 2017 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.92)} sekolah sebelum peluasan kapasiti.`;
+      } else if (targetType === "2021") {
+        yearEl.value = "2021";
+        updateCharts();
+        showRingAt(0.69, 0.065, -0.15, document.getElementById("trend2021"), false);
+        tooltipEl.innerHTML = `<b>Pertengahan 2021 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.96)} sekolah. Fasa pendigitalan bilik darjah.`;
+      } else if (targetType === "2025") {
+        yearEl.value = "2025";
+        updateCharts();
+        showRingAt(1.02, 0.065, -0.15, document.getElementById("trend2025"), false);
+        tooltipEl.innerHTML = `<b>Terkini 2025 (${d.name}):</b> Pertumbuhan keseluruhan <b>${d.trend}</b>. ${d.advice}`;
+      } else if (targetType === "propRendah") {
+        showRingAt(currentPropPosR, 0.135, 0.38, document.getElementById("propRendah"), true);
+        tooltipEl.innerHTML = `<b>Proporsi Sekolah Rendah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
+      } else if (targetType === "propMenengah") {
+        showRingAt(currentPropPosM, 0.135, 0.38, document.getElementById("propMenengah"), true);
+        tooltipEl.innerHTML = `<b>Proporsi Sekolah Menengah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
+      }
+    }
+
     selectEl.addEventListener("change", updateCharts);
 
-    // Penyegerakan Menu Tahun -> Lingkaran Putih 3D
     yearEl.addEventListener("change", () => {
       updateCharts();
       const yr = yearEl.value;
-      if (yr === "2017") highlightElement(0.36, -0.15, document.getElementById("trend2017"));
-      else if (yr === "2021") highlightElement(0.69, -0.15, document.getElementById("trend2021"));
-      else if (yr === "2025") highlightElement(1.02, -0.15, document.getElementById("trend2025"));
+      if (yr === "2017") showRingAt(0.36, 0.065, -0.15, document.getElementById("trend2017"), false);
+      else if (yr === "2021") showRingAt(0.69, 0.065, -0.15, document.getElementById("trend2021"), false);
+      else if (yr === "2025") showRingAt(1.02, 0.065, -0.15, document.getElementById("trend2025"), false);
     });
 
-    document.getElementById("barRendah").addEventListener("click", function() {
-      highlightElement(-0.8, -0.15, this);
-      const d = districtData[selectEl.value];
-      const valR = Math.round(d.rendah * yearMultiplier[yearEl.value]);
-      tooltipEl.innerHTML = `<b>Sekolah Rendah (${d.name} - ${yearEl.value}):</b> ${valR} buah sekolah. ${d.advice}`;
+    // Raycaster Terus untuk Sentuhan Skrin Telefon (Serta-Merta Tanpa Delay)
+    const tapRaycaster = new THREE.Raycaster();
+    const tapPointer = new THREE.Vector2();
+    const hitMap = [
+      { id: "hitRendah", type: "rendah" },
+      { id: "hitMenengah", type: "menengah" },
+      { id: "hit2017", type: "2017" },
+      { id: "hit2021", type: "2021" },
+      { id: "hit2025", type: "2025" },
+      { id: "hitPropRendah", type: "propRendah" },
+      { id: "hitPropMenengah", type: "propMenengah" }
+    ];
+
+    function detectChartTap(clientX, clientY) {
+      if (!arScene || !arScene.camera || !mainAnchor || !mainAnchor.object3D || !mainAnchor.object3D.visible) return;
+
+      arScene.object3D.updateMatrixWorld(true);
+      tapPointer.x = (clientX / window.innerWidth) * 2 - 1;
+      tapPointer.y = -(clientY / window.innerHeight) * 2 + 1;
+      tapRaycaster.setFromCamera(tapPointer, arScene.camera);
+
+      const meshes = [];
+      hitMap.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (el && el.object3D) {
+          el.object3D.traverse(child => {
+            if (child.isMesh) {
+              child.userData.tapType = item.type;
+              meshes.push(child);
+            }
+          });
+        }
+      });
+
+      const hits = tapRaycaster.intersectObjects(meshes, false);
+      if (hits.length > 0 && hits[0].object.userData.tapType) {
+        triggerElementAction(hits[0].object.userData.tapType);
+      }
+    }
+
+    // Seret Jari 2-Paksi & Ketik pada Carta
+    document.addEventListener("touchstart", (e) => {
+      if (e.target.closest("#top-ui")) return;
+      if (e.touches.length === 1) {
+        isDragging = true;
+        startX = downX = e.touches[0].clientX;
+        startY = downY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (isDragging && e.touches.length === 1) {
+        const deltaX = e.touches[0].clientX - startX;
+        const deltaY = e.touches[0].clientY - startY;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+
+        rotY = (rotY + deltaX * 0.6) % 360;
+        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
+        applyRotation();
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (isDragging && e.changedTouches.length === 1) {
+        const touch = e.changedTouches[0];
+        const moveDist = Math.hypot(touch.clientX - downX, touch.clientY - downY);
+        if (moveDist < 14) {
+          detectChartTap(touch.clientX, touch.clientY);
+        }
+      }
+      isDragging = false;
     });
 
-    document.getElementById("barMenengah").addEventListener("click", function() {
-      highlightElement(-0.22, -0.15, this);
-      const d = districtData[selectEl.value];
-      const valM = Math.round(d.menengah * yearMultiplier[yearEl.value]);
-      tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name} - ${yearEl.value}):</b> ${valM} buah sekolah. ${d.advice}`;
+    document.addEventListener("mousedown", (e) => {
+      if (e.target.closest("#top-ui")) return;
+      isDragging = true;
+      startX = downX = e.clientX;
+      startY = downY = e.clientY;
     });
 
-    // Penyegerakan Silinder 3D -> Menu Tahun & Carta di Atas
-    document.getElementById("trend2017").addEventListener("click", function() {
-      yearEl.value = "2017";
-      updateCharts();
-      highlightElement(0.36, -0.15, this);
-      const d = districtData[selectEl.value];
-      tooltipEl.innerHTML = `<b>Data Asas 2017 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.92)} sekolah sebelum peluasan kapasiti.`;
+    document.addEventListener("mousemove", (e) => {
+      if (isDragging) {
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        rotY = (rotY + deltaX * 0.6) % 360;
+        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
+        applyRotation();
+      }
     });
 
-    document.getElementById("trend2021").addEventListener("click", function() {
-      yearEl.value = "2021";
-      updateCharts();
-      highlightElement(0.69, -0.15, this);
-      const d = districtData[selectEl.value];
-      tooltipEl.innerHTML = `<b>Pertengahan 2021 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.96)} sekolah. Fasa pendigitalan bilik darjah.`;
-    });
-
-    document.getElementById("trend2025").addEventListener("click", function() {
-      yearEl.value = "2025";
-      updateCharts();
-      highlightElement(1.02, -0.15, this);
-      const d = districtData[selectEl.value];
-      tooltipEl.innerHTML = `<b>Terkini 2025 (${d.name}):</b> Pertumbuhan keseluruhan <b>${d.trend}</b>. ${d.advice}`;
-    });
-
-    document.getElementById("propRendah").addEventListener("click", function() {
-      const d = districtData[selectEl.value];
-      tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
-    });
-
-    document.getElementById("propMenengah").addEventListener("click", function() {
-      const d = districtData[selectEl.value];
-      tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
+    document.addEventListener("mouseup", (e) => {
+      if (isDragging) {
+        const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (moveDist < 10) {
+          detectChartTap(e.clientX, e.clientY);
+        }
+      }
+      isDragging = false;
     });
 
     function renderLoop() {
