@@ -24,11 +24,29 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       object-fit: contain;
       background: #0f172a;
-      z-index: -1;
+      z-index: 1;
+    }
+
+    /* Pastikan Kanvas 3D Sentiasa di Atas Gambar Galeri */
+    a-scene {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 2 !important;
+    }
+
+    body.gallery-active .a-canvas {
+      width: 100vw !important;
+      height: 100vh !important;
+      top: 0 !important;
+      left: 0 !important;
+      margin: 0 !important;
     }
 
     /* Panel Kawalan Penapisan Atas */
@@ -103,7 +121,7 @@
       transform: translateX(-50%);
       width: 92%;
       max-width: 420px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.65);
       border-radius: 10px;
       padding: 7px 10px;
@@ -221,22 +239,23 @@
     embedded
     arjs="sourceType: webcam; debugUIEnabled: false;"
     vr-mode-ui="enabled: false"
-    renderer="logarithmicDepthBuffer: true; alpha: true; antialias: true;"
+    renderer="alpha: true; antialias: true;"
     cursor="rayOrigin: mouse"
     raycaster="objects: .clickable">
 
-    <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
+    <a-light type="ambient" color="#ffffff" intensity="0.9"></a-light>
     <a-light type="directional" color="#ffffff" intensity="0.9" position="2 4 3"></a-light>
     <a-light type="point" color="#38bdf8" intensity="0.5" position="-2 2 2"></a-light>
 
-    <a-entity camera></a-entity>
+    <!-- Kamera Dikunci pada (0,0,0) Supaya Objek 3D Sentiasa di Tengah Skrin -->
+    <a-entity id="mainCam" camera position="0 0 0" look-controls="enabled: false"></a-entity>
 
     <!-- Anchor untuk Mod Imbasan Galeri -->
-    <a-entity id="galleryAnchor" position="0 -0.25 -3.6"></a-entity>
+    <a-entity id="galleryAnchor" position="0 -0.22 -4.2"></a-entity>
 
     <!-- Anchor untuk Mod Imbasan Kamera Langsung -->
     <a-marker preset="hiro" id="hiroMarker">
-      <a-entity id="tiltContainer" rotation="-60 0 0" position="0 0.1 0">
+      <a-entity id="tiltContainer" rotation="-60 0 0" position="0 0.1 0" scale="1 1 1">
         <a-entity id="chartGroup" rotation="0 0 0">
 
           <!-- Tapak Platform 3D -->
@@ -447,17 +466,20 @@
       } else {
         // Kembali ke Mod Kamera Langsung
         isGalleryMode = false;
+        document.body.classList.remove("gallery-active");
         galleryBg.style.display = "none";
         const videoEl = document.querySelector("video");
         if (videoEl) videoEl.style.display = "block";
 
         hiroMarker.appendChild(tiltContainer);
         tiltContainer.setAttribute("position", "0 0.1 0");
+        tiltContainer.setAttribute("scale", "1 1 1");
         tiltContainer.setAttribute("rotation", isLaptopMode ? "-60 0 0" : "0 0 0");
 
         galleryBtn.textContent = "Scan Galeri";
         galleryBtn.classList.remove("in-gallery");
         tiltBtn.style.display = "inline-block";
+        window.dispatchEvent(new Event("resize"));
         tooltipEl.innerHTML = "<b>Mod Kamera:</b> Halakan kamera telefon ke arah <b>Hiro Marker</b>.";
       }
     });
@@ -465,116 +487,3 @@
     markerFileInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        isGalleryMode = true;
-        galleryBg.src = evt.target.result;
-        galleryBg.style.display = "block";
-
-        const videoEl = document.querySelector("video");
-        if (videoEl) videoEl.style.display = "none";
-
-        galleryAnchor.appendChild(tiltContainer);
-        tiltContainer.setAttribute("position", "0 0 0");
-        tiltContainer.setAttribute("rotation", "18 0 0");
-
-        galleryBtn.textContent = "Guna Kamera";
-        galleryBtn.classList.add("in-gallery");
-        tiltBtn.style.display = "none";
-        tooltipEl.innerHTML = "<b>Imbasan Galeri Berjaya:</b> Carta 3D dipaparkan atas gambar penanda anda.";
-      };
-      reader.readAsDataURL(file);
-      markerFileInput.value = "";
-    });
-
-    // Interaksi Seret Jari 2-Paksi (Atas/Bawah & Kiri/Kanan)
-    let rotX = 0;
-    let rotY = 0;
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-
-    function applyRotation() {
-      chartGroup.setAttribute("rotation", `${rotX} ${rotY} 0`);
-    }
-
-    document.addEventListener("touchstart", (e) => {
-      if (e.target.closest("#top-ui")) return;
-      if (e.touches.length === 1) {
-        isDragging = true;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    document.addEventListener("touchmove", (e) => {
-      if (isDragging && e.touches.length === 1) {
-        const deltaX = e.touches[0].clientX - startX;
-        const deltaY = e.touches[0].clientY - startY;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-
-        rotY = (rotY + deltaX * 0.6) % 360;
-        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
-        applyRotation();
-      }
-    }, { passive: true });
-
-    document.addEventListener("touchend", () => { isDragging = false; });
-
-    document.addEventListener("mousedown", (e) => {
-      if (e.target.closest("#top-ui")) return;
-      isDragging = true;
-      startX = e.clientX;
-      startY = e.clientY;
-    });
-
-    document.addEventListener("mousemove", (e) => {
-      if (isDragging) {
-        const deltaX = e.clientX - startX;
-        const deltaY = e.clientY - startY;
-        startX = e.clientX;
-        startY = e.clientY;
-
-        rotY = (rotY + deltaX * 0.6) % 360;
-        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
-        applyRotation();
-      }
-    });
-
-    document.addEventListener("mouseup", () => { isDragging = false; });
-
-    // Kawalan Sudut Skrin vs Meja (Mod Kamera)
-    tiltBtn.addEventListener("click", () => {
-      isLaptopMode = !isLaptopMode;
-      tiltContainer.setAttribute("rotation", isLaptopMode ? "-60 0 0" : "0 0 0");
-      tiltBtn.textContent = isLaptopMode ? "Mod Skrin" : "Mod Meja";
-    });
-
-    // Kawalan Auto-Rotate
-    let autoRotate = false;
-    rotateBtn.addEventListener("click", () => {
-      autoRotate = !autoRotate;
-      rotateBtn.textContent = autoRotate ? "Putar: ON" : "Putar: OFF";
-      rotateBtn.classList.toggle("active", autoRotate);
-    });
-
-    // Butang Reset Sudut
-    resetBtn.addEventListener("click", () => {
-      rotX = 0;
-      rotY = 0;
-      applyRotation();
-    });
-
-    setInterval(() => {
-      if (autoRotate && !isDragging) {
-        rotY = (rotY + 1.2) % 360;
-        applyRotation();
-      }
-    }, 30);
-
-    updateCharts();
-  </script>
-</body>
-</html>
