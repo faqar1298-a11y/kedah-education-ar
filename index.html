@@ -310,7 +310,6 @@
   </a-scene>
 
   <script>
-    // 1. AKTIFKAN SEMUA BUTANG & DATA DAHULU (SUPAYA SENTIASA RESPONSIF)
     const districtData = {
       "ALL": { name: "KEDAH (KESELURUHAN)", rendah: 548, menengah: 204, trend: "+3.2%", advice: "Keutamaan penempatan guru sekolah rendah (73% daripada keseluruhan sekolah)." },
       "Kota Setar": { name: "KOTA SETAR", rendah: 78, menengah: 34, trend: "+4.1%", advice: "Kepadatan tinggi: Perlu tambah kapasiti bilik darjah menengah di bandar." },
@@ -369,7 +368,6 @@
       }
     }
 
-    // Butang Scan Galeri / Guna Kamera
     galleryBtn.addEventListener("click", () => {
       if (!isGalleryMode) {
         markerFileInput.click();
@@ -411,7 +409,6 @@
       markerFileInput.value = "";
     });
 
-    // Butang Mod Skrin / Mod Meja
     tiltBtn.addEventListener("click", () => {
       isLaptopMode = !isLaptopMode;
       tiltBtn.textContent = isLaptopMode ? "Mod Skrin" : "Mod Meja";
@@ -420,21 +417,18 @@
         : "<b>Mod Meja:</b> Carta ditegakkan untuk imbasan penanda atas meja.";
     });
 
-    // Butang Putar Auto
     rotateBtn.addEventListener("click", () => {
       autoRotate = !autoRotate;
       rotateBtn.textContent = autoRotate ? "Putar: ON" : "Putar: OFF";
       rotateBtn.classList.toggle("active", autoRotate);
     });
 
-    // Butang Reset Sudut
     resetBtn.addEventListener("click", () => {
       rotX = 0;
       rotY = 0;
       applyRotation();
     });
 
-    // Seret Jari 2-Paksi (Atas/Bawah & Kiri/Kanan)
     document.addEventListener("touchstart", (e) => {
       if (e.target.closest("#top-ui")) return;
       if (e.touches.length === 1) {
@@ -481,7 +475,6 @@
 
     document.addEventListener("mouseup", () => { isDragging = false; });
 
-    // 2. KEMAS KINI CARTA & INTERAKSI SENTUHAN BAR
     function highlightElement(xPos, zPos, barEl) {
       selectRing.setAttribute("position", `${xPos} 0.05 ${zPos}`);
       selectRing.setAttribute("visible", "true");
@@ -540,7 +533,15 @@
     }
 
     selectEl.addEventListener("change", updateCharts);
-    yearEl.addEventListener("change", updateCharts);
+
+    // Penyegerakan Menu Tahun -> Lingkaran Putih 3D
+    yearEl.addEventListener("change", () => {
+      updateCharts();
+      const yr = yearEl.value;
+      if (yr === "2017") highlightElement(0.36, -0.15, document.getElementById("trend2017"));
+      else if (yr === "2021") highlightElement(0.69, -0.15, document.getElementById("trend2021"));
+      else if (yr === "2025") highlightElement(1.02, -0.15, document.getElementById("trend2025"));
+    });
 
     document.getElementById("barRendah").addEventListener("click", function() {
       highlightElement(-0.8, -0.15, this);
@@ -556,19 +557,26 @@
       tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name} - ${yearEl.value}):</b> ${valM} buah sekolah. ${d.advice}`;
     });
 
+    // Penyegerakan Silinder 3D -> Menu Tahun & Carta di Atas
     document.getElementById("trend2017").addEventListener("click", function() {
+      yearEl.value = "2017";
+      updateCharts();
       highlightElement(0.36, -0.15, this);
       const d = districtData[selectEl.value];
       tooltipEl.innerHTML = `<b>Data Asas 2017 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.92)} sekolah sebelum peluasan kapasiti.`;
     });
 
     document.getElementById("trend2021").addEventListener("click", function() {
+      yearEl.value = "2021";
+      updateCharts();
       highlightElement(0.69, -0.15, this);
       const d = districtData[selectEl.value];
       tooltipEl.innerHTML = `<b>Pertengahan 2021 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.96)} sekolah. Fasa pendigitalan bilik darjah.`;
     });
 
     document.getElementById("trend2025").addEventListener("click", function() {
+      yearEl.value = "2025";
+      updateCharts();
       highlightElement(1.02, -0.15, this);
       const d = districtData[selectEl.value];
       tooltipEl.innerHTML = `<b>Terkini 2025 (${d.name}):</b> Pertumbuhan keseluruhan <b>${d.trend}</b>. ${d.advice}`;
@@ -584,7 +592,6 @@
       tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
     });
 
-    // 3. PENYEGERAKAN PAPARAN 3D (MOD GALERI & MOD KAMERA)
     function renderLoop() {
       requestAnimationFrame(renderLoop);
 
@@ -596,7 +603,6 @@
       if (!mainAnchor || !mainAnchor.object3D) return;
 
       if (isGalleryMode) {
-        // Pulihkan sudut pandangan kamera supaya carta 3D sentiasa jelas di tengah skrin
         const camObj = mainCam && mainCam.getObject3D("camera");
         if (camObj) {
           camObj.aspect = window.innerWidth / window.innerHeight;
