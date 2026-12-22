@@ -31,16 +31,23 @@
       z-index: 1;
     }
 
-    /* Kanvas 3D Khas untuk Mod Scan Galeri */
-    #gallery-canvas {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 2;
-      touch-action: none;
+    /* Kanvas 3D Sentiasa di Atas Gambar Galeri */
+    a-scene {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 2 !important;
+    }
+
+    body.gallery-active .a-canvas {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0 !important;
     }
 
     /* Panel Kawalan Penapisan Atas */
@@ -49,7 +56,7 @@
       top: 0;
       left: 0;
       width: 100%;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       color: #ffffff;
       padding: 9px 10px;
       box-sizing: border-box;
@@ -184,10 +191,8 @@
 </head>
 <body>
 
-  <!-- Input Fail Tersembunyi & Lapisan Galeri -->
   <input type="file" id="markerFileInput" accept="image/*" style="display: none;" />
   <img id="gallery-bg" alt="Marker dari Galeri" />
-  <canvas id="gallery-canvas"></canvas>
 
   <div id="top-ui">
     <h1>Kedah Education Immersive Analytics (2017–2025)</h1>
@@ -200,10 +205,10 @@
         <option value="2021">Tahun: 2021</option>
         <option value="2017">Tahun: 2017</option>
       </select>
-      <button id="galleryBtn">Scan Galeri</button>
-      <button id="tiltBtn">Mod Skrin</button>
-      <button id="rotateBtn">Putar: OFF</button>
-      <button id="resetBtn">Reset</button>
+      <button type="button" id="galleryBtn">Scan Galeri</button>
+      <button type="button" id="tiltBtn">Mod Skrin</button>
+      <button type="button" id="rotateBtn">Putar: OFF</button>
+      <button type="button" id="resetBtn">Reset</button>
     </div>
   </div>
 
@@ -230,23 +235,25 @@
     <b>Interaksi AR:</b> Scan Galeri / Kamera • Tapis Daerah &amp; Tahun • Ketik Bar 3D • Seret 360°
   </div>
 
-  <!-- MOD 1: Paparan Kamera AR Langsung -->
   <a-scene
-    id="arScene"
     embedded
     arjs="sourceType: webcam; debugUIEnabled: false;"
     vr-mode-ui="enabled: false"
-    renderer="logarithmicDepthBuffer: true; alpha: true; antialias: true;"
+    renderer="alpha: true; antialias: true;"
     cursor="rayOrigin: mouse"
     raycaster="objects: .clickable">
 
-    <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
+    <a-light type="ambient" color="#ffffff" intensity="0.9"></a-light>
     <a-light type="directional" color="#ffffff" intensity="0.9" position="2 4 3"></a-light>
     <a-light type="point" color="#38bdf8" intensity="0.5" position="-2 2 2"></a-light>
 
-    <a-entity camera></a-entity>
+    <a-entity id="mainCam" camera position="0 0 0" look-controls="enabled: false"></a-entity>
 
-    <a-marker preset="hiro" id="hiroMarker">
+    <!-- Penjejak Kamera Langsung -->
+    <a-marker preset="hiro" id="hiroMarker"></a-marker>
+
+    <!-- Bekas Carta 3D Utama -->
+    <a-entity id="mainAnchor" position="0 -0.25 -3.8">
       <a-entity id="tiltContainer" rotation="-60 0 0" position="0 0.1 0">
         <a-entity id="chartGroup" rotation="0 0 0">
 
@@ -299,10 +306,11 @@
 
         </a-entity>
       </a-entity>
-    </a-marker>
+    </a-entity>
   </a-scene>
 
   <script>
+    // 1. AKTIFKAN SEMUA BUTANG & DATA DAHULU (SUPAYA SENTIASA RESPONSIF)
     const districtData = {
       "ALL": { name: "KEDAH (KESELURUHAN)", rendah: 548, menengah: 204, trend: "+3.2%", advice: "Keutamaan penempatan guru sekolah rendah (73% daripada keseluruhan sekolah)." },
       "Kota Setar": { name: "KOTA SETAR", rendah: 78, menengah: 34, trend: "+4.1%", advice: "Kepadatan tinggi: Perlu tambah kapasiti bilik darjah menengah di bandar." },
@@ -326,9 +334,10 @@
     const tooltipEl = document.getElementById("tooltip-box");
     const chartGroup = document.getElementById("chartGroup");
     const tiltContainer = document.getElementById("tiltContainer");
-    const arScene = document.getElementById("arScene");
+    const hiroMarker = document.getElementById("hiroMarker");
+    const mainAnchor = document.getElementById("mainAnchor");
+    const mainCam = document.getElementById("mainCam");
     const galleryBg = document.getElementById("gallery-bg");
-    const galleryCanvas = document.getElementById("gallery-canvas");
     const galleryBtn = document.getElementById("galleryBtn");
     const markerFileInput = document.getElementById("markerFileInput");
     const tiltBtn = document.getElementById("tiltBtn");
@@ -345,219 +354,139 @@
       }
     });
 
-    // =========================================================
-    // ENJIN THREE.JS KHAS UNTUK MOD SCAN GALERI (100% STABIL)
-    // =========================================================
-    const gScene = new THREE.Scene();
-    const gCamera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    gCamera.position.set(0, 1.35, 3.8);
-    gCamera.lookAt(0, 0.35, 0);
+    let isGalleryMode = false;
+    let isLaptopMode = true;
+    let autoRotate = false;
+    let rotX = 0;
+    let rotY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
 
-    const gRenderer = new THREE.WebGLRenderer({ canvas: galleryCanvas, alpha: true, antialias: true });
-    gRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    gRenderer.setSize(window.innerWidth, window.innerHeight);
-
-    gScene.add(new THREE.AmbientLight(0xffffff, 0.9));
-    const gDirLight = new THREE.DirectionalLight(0xffffff, 0.95);
-    gDirLight.position.set(3, 6, 4);
-    gScene.add(gDirLight);
-    const gPointLight = new THREE.PointLight(0x38bdf8, 0.6);
-    gPointLight.position.set(-3, 3, 3);
-    gScene.add(gPointLight);
-
-    const gChartPivot = new THREE.Group();
-    gScene.add(gChartPivot);
-
-    // Tapak Platform 3D
-    const gBase = new THREE.Mesh(
-      new THREE.BoxGeometry(2.65, 0.07, 1.5),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.3 })
-    );
-    gChartPivot.add(gBase);
-
-    const gTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(2.7, 0.02, 1.55),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
-    );
-    gTrim.position.y = 0.04;
-    gChartPivot.add(gTrim);
-
-    // Gelang Penanda Pilihan Galeri
-    const gSelectRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.24, 0.31, 32),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
-    );
-    gSelectRing.rotation.x = -Math.PI / 2;
-    gSelectRing.position.set(-0.8, 0.055, -0.15);
-    gSelectRing.visible = false;
-    gChartPivot.add(gSelectRing);
-
-    // Fungsi Helper Lencana Label Berlatar Gelap Kontras Tinggi
-    function makeBadgeSprite(lines, textColor, widthWorld, heightWorld) {
-      const c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 256;
-      const ctx = c.getContext("2d");
-
-      function draw(newLines) {
-        ctx.clearRect(0, 0, c.width, c.height);
-        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.roundRect(14, 14, c.width - 28, c.height - 28, 28);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = textColor;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        if (newLines.length === 1) {
-          ctx.font = "bold 62px Segoe UI, sans-serif";
-          ctx.fillText(newLines[0], c.width / 2, c.height / 2);
-        } else {
-          ctx.font = "bold 54px Segoe UI, sans-serif";
-          ctx.fillText(newLines[0], c.width / 2, c.height * 0.35);
-          ctx.font = "bold 68px Segoe UI, sans-serif";
-          ctx.fillText(newLines[1], c.width / 2, c.height * 0.7);
-        }
-        tex.needsUpdate = true;
-      }
-
-      const tex = new THREE.CanvasTexture(c);
-      draw(lines);
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-      sprite.scale.set(widthWorld, heightWorld, 1);
-      sprite.userData.updateText = draw;
-      return sprite;
-    }
-
-    // Visualisasi 1: Bar Rendah & Menengah
-    const gBarRendah = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 1, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3, metalness: 0.2 })
-    );
-    gBarRendah.position.set(-0.8, 0.53, -0.15);
-    gBarRendah.userData.type = "rendah";
-    gChartPivot.add(gBarRendah);
-
-    const gLblRendah = makeBadgeSprite(["Rendah", "548"], "#38bdf8", 0.72, 0.36);
-    gLblRendah.position.set(-0.8, 1.32, -0.15);
-    gChartPivot.add(gLblRendah);
-
-    const gBarMenengah = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 1, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.2 })
-    );
-    gBarMenengah.position.set(-0.22, 0.33, -0.15);
-    gBarMenengah.userData.type = "menengah";
-    gChartPivot.add(gBarMenengah);
-
-    const gLblMenengah = makeBadgeSprite(["Menengah", "204"], "#fbbf24", 0.82, 0.36);
-    gLblMenengah.position.set(-0.22, 0.92, -0.15);
-    gChartPivot.add(gLblMenengah);
-
-    // Visualisasi 2: Trend Pertumbuhan 2017 -> 2021 -> 2025
-    const gTrend2017 = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.11, 0.42, 24),
-      new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.25, metalness: 0.25 })
-    );
-    gTrend2017.position.set(0.36, 0.25, -0.15);
-    gTrend2017.userData.type = "2017";
-    gChartPivot.add(gTrend2017);
-
-    const gLbl2017 = makeBadgeSprite(["2017"], "#a7f3d0", 0.42, 0.21);
-    gLbl2017.position.set(0.36, 0.62, -0.15);
-    gChartPivot.add(gLbl2017);
-
-    const gTrend2021 = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.11, 0.56, 24),
-      new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.25, metalness: 0.25 })
-    );
-    gTrend2021.position.set(0.69, 0.32, -0.15);
-    gTrend2021.userData.type = "2021";
-    gChartPivot.add(gTrend2021);
-
-    const gLbl2021 = makeBadgeSprite(["2021"], "#a7f3d0", 0.42, 0.21);
-    gLbl2021.position.set(0.69, 0.76, -0.15);
-    gChartPivot.add(gLbl2021);
-
-    const gTrend2025 = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.11, 0.76, 24),
-      new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.25, metalness: 0.25 })
-    );
-    gTrend2025.position.set(1.02, 0.42, -0.15);
-    gTrend2025.userData.type = "2025";
-    gChartPivot.add(gTrend2025);
-
-    const gLbl2025 = makeBadgeSprite(["2025"], "#ffffff", 0.44, 0.21);
-    gLbl2025.position.set(1.02, 0.96, -0.15);
-    gChartPivot.add(gLbl2025);
-
-    // Visualisasi 3: Bar Proporsi 3D
-    const gPropRendah = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 0.09, 0.18),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
-    );
-    gPropRendah.position.set(-0.27, 0.09, 0.38);
-    gPropRendah.userData.type = "prop";
-    gChartPivot.add(gPropRendah);
-
-    const gPropMenengah = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 0.09, 0.18),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24 })
-    );
-    gPropMenengah.position.set(0.73, 0.09, 0.38);
-    gPropMenengah.userData.type = "prop";
-    gChartPivot.add(gPropMenengah);
-
-    const gLblProp = makeBadgeSprite(["Nisbah: 73% Rendah | 27% Menengah"], "#ffffff", 2.1, 0.24);
-    gLblProp.position.set(0, 0.28, 0.56);
-    gChartPivot.add(gLblProp);
-
-    const gClickables = [gBarRendah, gBarMenengah, gTrend2017, gTrend2021, gTrend2025, gPropRendah, gPropMenengah];
-
-    // =========================================================
-    // KEMAS KINI DATA & INTERAKSI UNTUK KEDUA-DUA MOD
-    // =========================================================
-    function handleElementSelect(type) {
-      const d = districtData[selectEl.value];
-      const yr = yearEl.value;
-      const mult = yearMultiplier[yr] || 1.0;
-
-      if (type === "rendah") {
-        const valR = Math.round(d.rendah * mult);
-        highlightBoth(-0.8, -0.15, document.getElementById("barRendah"), gBarRendah);
-        tooltipEl.innerHTML = `<b>Sekolah Rendah (${d.name} - ${yr}):</b> ${valR} buah sekolah. ${d.advice}`;
-      } else if (type === "menengah") {
-        const valM = Math.round(d.menengah * mult);
-        highlightBoth(-0.22, -0.15, document.getElementById("barMenengah"), gBarMenengah);
-        tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name} - ${yr}):</b> ${valM} buah sekolah. ${d.advice}`;
-      } else if (type === "2017") {
-        highlightBoth(0.36, -0.15, document.getElementById("trend2017"), gTrend2017);
-        tooltipEl.innerHTML = `<b>Data Asas 2017 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.92)} sekolah sebelum peluasan kapasiti.`;
-      } else if (type === "2021") {
-        highlightBoth(0.69, -0.15, document.getElementById("trend2021"), gTrend2021);
-        tooltipEl.innerHTML = `<b>Pertengahan 2021 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.96)} sekolah. Fasa pendigitalan bilik darjah.`;
-      } else if (type === "2025") {
-        highlightBoth(1.02, -0.15, document.getElementById("trend2025"), gTrend2025);
-        tooltipEl.innerHTML = `<b>Terkini 2025 (${d.name}):</b> Pertumbuhan keseluruhan <b>${d.trend}</b>. ${d.advice}`;
-      } else if (type === "prop") {
-        tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
+    function applyRotation() {
+      if (chartGroup) {
+        chartGroup.setAttribute("rotation", `${rotX} ${rotY} 0`);
       }
     }
 
-    function highlightBoth(xPos, zPos, aBar, gMesh) {
+    // Butang Scan Galeri / Guna Kamera
+    galleryBtn.addEventListener("click", () => {
+      if (!isGalleryMode) {
+        markerFileInput.click();
+      } else {
+        isGalleryMode = false;
+        document.body.classList.remove("gallery-active");
+        galleryBg.style.display = "none";
+        const videoEl = document.querySelector("video");
+        if (videoEl) videoEl.style.display = "block";
+
+        galleryBtn.textContent = "Scan Galeri";
+        galleryBtn.classList.remove("in-gallery");
+        tiltBtn.style.display = "inline-block";
+        window.dispatchEvent(new Event("resize"));
+        tooltipEl.innerHTML = "<b>Mod Kamera:</b> Halakan kamera telefon ke arah <b>Hiro Marker</b>.";
+      }
+    });
+
+    markerFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        isGalleryMode = true;
+        document.body.classList.add("gallery-active");
+        galleryBg.src = evt.target.result;
+        galleryBg.style.display = "block";
+
+        const videoEl = document.querySelector("video");
+        if (videoEl) videoEl.style.display = "none";
+
+        galleryBtn.textContent = "Guna Kamera";
+        galleryBtn.classList.add("in-gallery");
+        tiltBtn.style.display = "none";
+        tooltipEl.innerHTML = "<b>Imbasan Galeri Berjaya:</b> Ketik bar 3D atau seret jari (atas/bawah/kiri/kanan) untuk pusing.";
+      };
+      reader.readAsDataURL(file);
+      markerFileInput.value = "";
+    });
+
+    // Butang Mod Skrin / Mod Meja
+    tiltBtn.addEventListener("click", () => {
+      isLaptopMode = !isLaptopMode;
+      tiltBtn.textContent = isLaptopMode ? "Mod Skrin" : "Mod Meja";
+      tooltipEl.innerHTML = isLaptopMode
+        ? "<b>Mod Skrin:</b> Carta dicondongkan untuk imbasan terus pada paparan skrin."
+        : "<b>Mod Meja:</b> Carta ditegakkan untuk imbasan penanda atas meja.";
+    });
+
+    // Butang Putar Auto
+    rotateBtn.addEventListener("click", () => {
+      autoRotate = !autoRotate;
+      rotateBtn.textContent = autoRotate ? "Putar: ON" : "Putar: OFF";
+      rotateBtn.classList.toggle("active", autoRotate);
+    });
+
+    // Butang Reset Sudut
+    resetBtn.addEventListener("click", () => {
+      rotX = 0;
+      rotY = 0;
+      applyRotation();
+    });
+
+    // Seret Jari 2-Paksi (Atas/Bawah & Kiri/Kanan)
+    document.addEventListener("touchstart", (e) => {
+      if (e.target.closest("#top-ui")) return;
+      if (e.touches.length === 1) {
+        isDragging = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (isDragging && e.touches.length === 1) {
+        const deltaX = e.touches[0].clientX - startX;
+        const deltaY = e.touches[0].clientY - startY;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+
+        rotY = (rotY + deltaX * 0.6) % 360;
+        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
+        applyRotation();
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", () => { isDragging = false; });
+
+    document.addEventListener("mousedown", (e) => {
+      if (e.target.closest("#top-ui")) return;
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (isDragging) {
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        rotY = (rotY + deltaX * 0.6) % 360;
+        rotX = Math.max(-85, Math.min(85, rotX + deltaY * 0.5));
+        applyRotation();
+      }
+    });
+
+    document.addEventListener("mouseup", () => { isDragging = false; });
+
+    // 2. KEMAS KINI CARTA & INTERAKSI SENTUHAN BAR
+    function highlightElement(xPos, zPos, barEl) {
       selectRing.setAttribute("position", `${xPos} 0.05 ${zPos}`);
       selectRing.setAttribute("visible", "true");
-      aBar.setAttribute("scale", "1.16 1.06 1.16");
-      setTimeout(() => aBar.setAttribute("scale", "1 1 1"), 260);
-
-      gSelectRing.position.set(xPos, 0.055, zPos);
-      gSelectRing.visible = true;
-      gMesh.scale.x = 1.18;
-      gMesh.scale.z = 1.18;
-      setTimeout(() => { gMesh.scale.x = 1; gMesh.scale.z = 1; }, 260);
+      barEl.setAttribute("scale", "1.16 1.06 1.16");
+      setTimeout(() => barEl.setAttribute("scale", "1 1 1"), 260);
     }
 
     function updateCharts() {
@@ -580,9 +509,9 @@
       const hR = Math.max(0.28, valR / scaleFactor);
       const hM = Math.max(0.2, valM / scaleFactor);
 
-      // Kemas kini Mod Kamera (A-Frame)
       const barR = document.getElementById("barRendah");
       const barM = document.getElementById("barMenengah");
+
       barR.setAttribute("height", hR);
       barR.setAttribute("position", `-0.8 ${hR / 2 + 0.03} -0.15`);
       document.getElementById("lblRendah").setAttribute("value", `Rendah\n${valR}`);
@@ -607,223 +536,103 @@
       propM.setAttribute("position", `${posM} 0.08 0.38`);
       document.getElementById("lblProp").setAttribute("value", `Nisbah: ${pctR}% Rendah | ${pctM}% Menengah`);
 
-      // Kemas kini Mod Galeri (Three.js)
-      gBarRendah.scale.y = hR;
-      gBarRendah.position.y = hR / 2 + 0.03;
-      gLblRendah.position.y = hR + 0.32;
-      gLblRendah.userData.updateText(["Rendah", `${valR}`]);
-
-      gBarMenengah.scale.y = hM;
-      gBarMenengah.position.y = hM / 2 + 0.03;
-      gLblMenengah.position.y = hM + 0.32;
-      gLblMenengah.userData.updateText(["Menengah", `${valM}`]);
-
-      gPropRendah.scale.x = wR;
-      gPropRendah.position.x = posR;
-      gPropMenengah.scale.x = wM;
-      gPropMenengah.position.x = posM;
-      gLblProp.userData.updateText([`Nisbah: ${pctR}% Rendah | ${pctM}% Menengah`]);
-
       tooltipEl.innerHTML = `<b>${d.name} (${yr}):</b> ${d.advice}`;
     }
 
     selectEl.addEventListener("change", updateCharts);
     yearEl.addEventListener("change", updateCharts);
 
-    document.getElementById("barRendah").addEventListener("click", () => handleElementSelect("rendah"));
-    document.getElementById("barMenengah").addEventListener("click", () => handleElementSelect("menengah"));
-    document.getElementById("trend2017").addEventListener("click", () => handleElementSelect("2017"));
-    document.getElementById("trend2021").addEventListener("click", () => handleElementSelect("2021"));
-    document.getElementById("trend2025").addEventListener("click", () => handleElementSelect("2025"));
-    document.getElementById("propRendah").addEventListener("click", () => handleElementSelect("prop"));
-    document.getElementById("propMenengah").addEventListener("click", () => handleElementSelect("prop"));
-
-    // =========================================================
-    // TUKAR ANTARA SCAN GALERI & KAMERA LANGSUNG
-    // =========================================================
-    let isGalleryMode = false;
-    let isLaptopMode = true;
-
-    galleryBtn.addEventListener("click", () => {
-      if (!isGalleryMode) {
-        markerFileInput.click();
-      } else {
-        isGalleryMode = false;
-        galleryBg.style.display = "none";
-        galleryCanvas.style.display = "none";
-        arScene.style.display = "block";
-        const videoEl = document.querySelector("video");
-        if (videoEl) videoEl.style.display = "block";
-
-        galleryBtn.textContent = "Scan Galeri";
-        galleryBtn.classList.remove("in-gallery");
-        tiltBtn.style.display = "inline-block";
-        window.dispatchEvent(new Event("resize"));
-        tooltipEl.innerHTML = "<b>Mod Kamera:</b> Halakan kamera telefon ke arah <b>Hiro Marker</b>.";
-      }
+    document.getElementById("barRendah").addEventListener("click", function() {
+      highlightElement(-0.8, -0.15, this);
+      const d = districtData[selectEl.value];
+      const valR = Math.round(d.rendah * yearMultiplier[yearEl.value]);
+      tooltipEl.innerHTML = `<b>Sekolah Rendah (${d.name} - ${yearEl.value}):</b> ${valR} buah sekolah. ${d.advice}`;
     });
 
-    markerFileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        isGalleryMode = true;
-        galleryBg.src = evt.target.result;
-        galleryBg.style.display = "block";
-        galleryCanvas.style.display = "block";
-
-        arScene.style.display = "none";
-        const videoEl = document.querySelector("video");
-        if (videoEl) videoEl.style.display = "none";
-
-        gCamera.aspect = window.innerWidth / window.innerHeight;
-        gCamera.updateProjectionMatrix();
-        gRenderer.setSize(window.innerWidth, window.innerHeight);
-
-        galleryBtn.textContent = "Guna Kamera";
-        galleryBtn.classList.add("in-gallery");
-        tiltBtn.style.display = "none";
-        tooltipEl.innerHTML = "<b>Imbasan Galeri Berjaya:</b> Ketik bar 3D atau seret jari (atas/bawah/kiri/kanan) untuk pusing.";
-      };
-      reader.readAsDataURL(file);
-      markerFileInput.value = "";
+    document.getElementById("barMenengah").addEventListener("click", function() {
+      highlightElement(-0.22, -0.15, this);
+      const d = districtData[selectEl.value];
+      const valM = Math.round(d.menengah * yearMultiplier[yearEl.value]);
+      tooltipEl.innerHTML = `<b>Sekolah Menengah (${d.name} - ${yearEl.value}):</b> ${valM} buah sekolah. ${d.advice}`;
     });
 
-    // =========================================================
-    // KAWALAN SERET JARI 2-PAKSI (360°) & SENTUHAN BAR
-    // =========================================================
-    let rotX = 0;
-    let rotY = 0;
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-    let downX = 0;
-    let downY = 0;
-
-    function applyRotation() {
-      chartGroup.setAttribute("rotation", `${rotX} ${rotY} 0`);
-      gChartPivot.rotation.set(THREE.MathUtils.degToRad(rotX), THREE.MathUtils.degToRad(rotY), 0);
-    }
-
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-
-    function checkGalleryTap(clientX, clientY) {
-      if (!isGalleryMode) return;
-      pointer.x = (clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, gCamera);
-      const hits = raycaster.intersectObjects(gClickables, false);
-      if (hits.length > 0 && hits[0].object.userData.type) {
-        handleElementSelect(hits[0].object.userData.type);
-      }
-    }
-
-    document.addEventListener("touchstart", (e) => {
-      if (e.target.closest("#top-ui")) return;
-      if (e.touches.length === 1) {
-        isDragging = true;
-        startX = downX = e.touches[0].clientX;
-        startY = downY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    document.addEventListener("touchmove", (e) => {
-      if (isDragging && e.touches.length === 1) {
-        const deltaX = e.touches[0].clientX - startX;
-        const deltaY = e.touches[0].clientY - startY;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-
-        rotY = (rotY + deltaX * 0.6) % 360;
-        rotX = Math.max(-75, Math.min(75, rotX + deltaY * 0.5));
-        applyRotation();
-      }
-    }, { passive: true });
-
-    document.addEventListener("touchend", (e) => {
-      if (isDragging && e.changedTouches.length === 1) {
-        const moveDist = Math.hypot(e.changedTouches[0].clientX - downX, e.changedTouches[0].clientY - downY);
-        if (moveDist < 10) {
-          checkGalleryTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-        }
-      }
-      isDragging = false;
+    document.getElementById("trend2017").addEventListener("click", function() {
+      highlightElement(0.36, -0.15, this);
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Data Asas 2017 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.92)} sekolah sebelum peluasan kapasiti.`;
     });
 
-    document.addEventListener("mousedown", (e) => {
-      if (e.target.closest("#top-ui")) return;
-      isDragging = true;
-      startX = downX = e.clientX;
-      startY = downY = e.clientY;
+    document.getElementById("trend2021").addEventListener("click", function() {
+      highlightElement(0.69, -0.15, this);
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Pertengahan 2021 (${d.name}):</b> Jumlah ${Math.round((d.rendah + d.menengah) * 0.96)} sekolah. Fasa pendigitalan bilik darjah.`;
     });
 
-    document.addEventListener("mousemove", (e) => {
-      if (isDragging) {
-        const deltaX = e.clientX - startX;
-        const deltaY = e.clientY - startY;
-        startX = e.clientX;
-        startY = e.clientY;
-
-        rotY = (rotY + deltaX * 0.6) % 360;
-        rotX = Math.max(-75, Math.min(75, rotX + deltaY * 0.5));
-        applyRotation();
-      }
+    document.getElementById("trend2025").addEventListener("click", function() {
+      highlightElement(1.02, -0.15, this);
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Terkini 2025 (${d.name}):</b> Pertumbuhan keseluruhan <b>${d.trend}</b>. ${d.advice}`;
     });
 
-    document.addEventListener("mouseup", (e) => {
-      if (isDragging) {
-        const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
-        if (moveDist < 8) {
-          checkGalleryTap(e.clientX, e.clientY);
-        }
-      }
-      isDragging = false;
+    document.getElementById("propRendah").addEventListener("click", function() {
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
     });
 
-    tiltBtn.addEventListener("click", () => {
-      isLaptopMode = !isLaptopMode;
-      tiltContainer.setAttribute("rotation", isLaptopMode ? "-60 0 0" : "0 0 0");
-      tiltBtn.textContent = isLaptopMode ? "Mod Skrin" : "Mod Meja";
+    document.getElementById("propMenengah").addEventListener("click", function() {
+      const d = districtData[selectEl.value];
+      tooltipEl.innerHTML = `<b>Proporsi Sekolah (${d.name}):</b> ${document.getElementById("hudRatio").textContent}. ${d.advice}`;
     });
 
-    let autoRotate = false;
-    rotateBtn.addEventListener("click", () => {
-      autoRotate = !autoRotate;
-      rotateBtn.textContent = autoRotate ? "Putar: ON" : "Putar: OFF";
-      rotateBtn.classList.toggle("active", autoRotate);
-    });
+    // 3. PENYEGERAKAN PAPARAN 3D (MOD GALERI & MOD KAMERA)
+    function renderLoop() {
+      requestAnimationFrame(renderLoop);
 
-    resetBtn.addEventListener("click", () => {
-      rotX = 0;
-      rotY = 0;
-      applyRotation();
-    });
-
-    window.addEventListener("resize", () => {
-      if (isGalleryMode) {
-        gCamera.aspect = window.innerWidth / window.innerHeight;
-        gCamera.updateProjectionMatrix();
-        gRenderer.setSize(window.innerWidth, window.innerHeight);
-      }
-    });
-
-    // Gelung Animasi & Render 60 FPS untuk Mod Galeri
-    function animateGallery() {
-      requestAnimationFrame(animateGallery);
       if (autoRotate && !isDragging) {
-        rotY = (rotY + 1.1) % 360;
+        rotY = (rotY + 1.2) % 360;
         applyRotation();
       }
+
+      if (!mainAnchor || !mainAnchor.object3D) return;
+
       if (isGalleryMode) {
-        gRenderer.render(gScene, gCamera);
+        // Pulihkan sudut pandangan kamera supaya carta 3D sentiasa jelas di tengah skrin
+        const camObj = mainCam && mainCam.getObject3D("camera");
+        if (camObj) {
+          camObj.aspect = window.innerWidth / window.innerHeight;
+          camObj.fov = 45;
+          camObj.near = 0.1;
+          camObj.far = 100;
+          camObj.updateProjectionMatrix();
+        }
+
+        mainAnchor.object3D.visible = true;
+        mainAnchor.object3D.position.set(0, -0.22, -3.8);
+        mainAnchor.object3D.quaternion.identity();
+        mainAnchor.object3D.scale.set(0.62, 0.62, 0.62);
+
+        if (tiltContainer && tiltContainer.object3D) {
+          tiltContainer.object3D.position.set(0, 0, 0);
+          tiltContainer.object3D.rotation.set(0.35, 0, 0);
+        }
+      } else if (hiroMarker && hiroMarker.object3D) {
+        const detected = hiroMarker.object3D.visible;
+        mainAnchor.object3D.visible = detected;
+        if (detected) {
+          mainAnchor.object3D.position.copy(hiroMarker.object3D.position);
+          mainAnchor.object3D.quaternion.copy(hiroMarker.object3D.quaternion);
+          mainAnchor.object3D.scale.copy(hiroMarker.object3D.scale);
+
+          if (tiltContainer && tiltContainer.object3D) {
+            tiltContainer.object3D.position.set(0, 0.1, 0);
+            tiltContainer.object3D.rotation.set(isLaptopMode ? -1.047 : 0, 0, 0);
+          }
+        }
       }
     }
 
     updateCharts();
-    animateGallery();
+    renderLoop();
   </script>
 </body>
 </html>
